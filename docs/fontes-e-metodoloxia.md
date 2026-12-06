@@ -7,3 +7,7 @@ A porcentaxe de candidatura é votos divididos entre votos válidos, incluíndo 
 O histórico é parcial. Os códigos territoriais consérvanse como texto orixinal, sen presumir equivalencias entre formatos. Os límites de sección poden cambiar e a continuidade territorial entre datas non está verificada. Non se asigna o voto exterior a territorios inferiores. O CSV non identifica sempre o carácter provisional ou definitivo.
 
 O esquema visual inicial é orientativo; os valores que se amosan proceden dos CSV. O importador conserva candidaturas coas mesmas siglas e denominación distinta. Os datos da fonte non se modificaron nin contrastaron individualmente con publicacións oficiais nesta entrega.
+
+## Comparador
+
+As candidaturas só se emparellan cando coinciden exactamente siglas e denominación e a identidade é única en ambas as seleccións. Os cambios de nome e coalición non se interpretan automaticamente; unha candidatura sen correspondencia non se converte en cero. A diferenza porcentual é o valor de B menos o de A, en puntos porcentuais. En comparacións históricas só se ofrecen códigos territoriais presentes nas dúas datas; esa coincidencia de código non certifica que os límites xeográficos sexan iguais.
