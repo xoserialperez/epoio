@@ -1,1 +1,23 @@
-{"name":"epoio","version":"0.1.0","private":true,"type":"module","scripts":{"data":"python3 scripts/preparar_datos.py","dev":"npm run data && vite","build":"npm run data && vite build","check":"svelte-check --tsconfig ./tsconfig.json","test":"python3 -m unittest discover -s tests","preview":"vite preview"},"dependencies":{"svelte":"^4.2.19"},"devDependencies":{"@sveltejs/vite-plugin-svelte":"^3.1.2","svelte-check":"^3.8.6","typescript":"^5.6.3","vite":"^5.4.21"}}
+{
+  "name": "epoio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "data": "python3 scripts/preparar_datos.py",
+    "dev": "npm run data && vite",
+    "build": "npm run data && vite build",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "test": "python3 -m unittest discover -s tests && node --test tests/*.test.js",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "svelte": "^4.2.19"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^3.1.2",
+    "svelte-check": "^3.8.6",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.21"
+  }
+}
