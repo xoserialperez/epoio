@@ -1,0 +1,53 @@
+<script lang="ts">
+  import raw from './datos.json';
+  type Candidate = {siglas:string; nome:string; votos:number};
+  type Result = {tipo_eleccion:string; data:string; nivel:string; distrito:string; seccion:string; mesa:string; censo:number|null; votantes:number|null; votos_validos:number|null; votos_brancos:number|null; votos_nulos:number|null; fonte:string; url_fonte:string; candidaturas:Candidate[]};
+  const data = raw as Result[];
+  const types: Record<string,string> = {L:'Municipais',G:'Xerais ao Congreso',A:'Autonómicas',E:'Europeas'};
+  const colors: Record<string,string> = {PP:'#326ca2','PSDEG-PSOE':'#b95158',PSOE:'#b95158',BNG:'#61a0af',MXP:'#907849'};
+  const params = new URLSearchParams(location.search);
+  let type = types[params.get('tipo') || ''] ? params.get('tipo')! : 'L';
+  let date = params.get('data') || '2023-05-28';
+  let territory = params.get('territorio') || 'municipio';
+  const num = (n:number|string|null|undefined) => n == null ? 'Sen dato' : new Intl.NumberFormat('gl-ES').format(Number(n));
+  const pct = (n:number|null|undefined) => n == null || !Number.isFinite(n) ? 'Sen dato' : new Intl.NumberFormat('gl-ES',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n) + ' %';
+  const ratio = (a:number|null|undefined,b:number|null|undefined) => a != null && b != null && b > 0 ? 100*a/b : null;
+  const id = (r:Result) => r.nivel === 'municipio' ? 'municipio' : `${r.nivel}:${r.distrito}:${r.seccion}:${r.mesa}`;
+  const label = (r:Result) => r.nivel === 'municipio' ? 'Total municipal' : `${r.nivel === 'mesa' ? 'Mesa' : 'Sección'} ${r.distrito}-${r.seccion}${r.mesa ? '-'+r.mesa : ''}`;
+  const readableDate = (d:string) => new Date(d+'T12:00:00').toLocaleDateString('gl-ES',{day:'numeric',month:'long',year:'numeric'});
+  $: dates = [...new Set(data.filter(r=>r.tipo_eleccion===type).map(r=>r.data))].sort().reverse();
+  $: if (!dates.includes(date)) date = dates[0];
+  $: available = data.filter(r=>r.tipo_eleccion===type && r.data===date).sort((a,b)=>id(a).localeCompare(id(b)));
+  $: if (available.length && !available.some(r=>id(r)===territory)) territory='municipio';
+  $: current = available.find(r=>id(r)===territory) || available[0];
+  $: municipal = available.find(r=>r.nivel==='municipio');
+  $: participation = current ? ratio(current.votantes,current.censo) : null;
+  $: previousDate = dates.find(d=>d<date);
+  $: previous = data.find(r=>r.tipo_eleccion===type && r.data===previousDate && id(r)===territory);
+  $: previousPct = previous ? ratio(previous.votantes,previous.censo) : null;
+  $: difference = participation != null && previousPct != null ? participation-previousPct : null;
+  $: candidates = current ? [...current.candidaturas].sort((a,b)=>b.votos-a.votos) : [];
+  $: history = data.filter(r=>r.tipo_eleccion===type && id(r)===territory).sort((a,b)=>a.data.localeCompare(b.data));
+  $: validHistory = history.filter(r=>ratio(r.votantes,r.censo)!==null);
+  $: minY = Math.max(0, Math.floor((Math.min(...validHistory.map(r=>ratio(r.votantes,r.censo)!),60)-5)/10)*10);
+  $: maxY = Math.min(100, Math.ceil((Math.max(...validHistory.map(r=>ratio(r.votantes,r.censo)!),70)+5)/10)*10);
+  const x = (i:number,n:number) => n===1 ? 300 : 40+i*520/(n-1);
+  $: points = validHistory.map((r,i)=>`${x(i,validHistory.length)},${185-((ratio(r.votantes,r.censo) ?? minY)-minY)/(maxY-minY)*150}`).join(' ');
+  $: if (current) { const p = new URLSearchParams({tipo:type,data:date,territorio:territory}); historyReplace(p); }
+  function historyReplace(p:URLSearchParams) { window.history.replaceState(null,'',`${location.pathname}?${p}`); }
+</script>
+
+<svelte:head><meta name="description" content="Resultados e evolución electoral no concello de Poio." /></svelte:head>
+<header><div class="nav"><a class="brand" href="#inicio" aria-label="epoio, inicio"><span class="mark"><i></i><i></i><i></i></span>epoio</a><nav aria-label="Navegación principal"><a href="#inicio">Visión xeral</a><a href="#resultados">Seccións e mesas</a><a href="#evolucion">Evolución</a><a href="#fontes">Fontes e metodoloxía</a></nav></div></header>
+<main id="inicio">
+  <div class="hero"><div class="intro"><p class="eyebrow">ARQUIVO ELECTORAL <span>/</span> POIO</p><h1>Eleccións {types[type].toLowerCase()}</h1><p class="subtitle">{current ? readableDate(current.data) : ''} <span>·</span> <em>Concello de Poio, Pontevedra</em></p>
+  <div class="filters"><label><span>TIPO DE ELECCIÓN</span><select bind:value={type}>{#each Object.entries(types) as [key,value]}<option value={key}>{value}</option>{/each}</select></label><label><span>CONVOCATORIA</span><select bind:value={date}>{#each dates as d}<option value={d}>{readableDate(d)}</option>{/each}</select></label><label><span>ÁMBITO TERRITORIAL</span><select bind:value={territory}>{#each available as r}<option value={id(r)}>{label(r)}</option>{/each}</select></label></div></div>
+  <aside class="participation"><p>PARTICIPACIÓN</p><strong>{pct(participation)}</strong>{#if difference !== null}<b>{difference>=0 ? '+' : ''}{new Intl.NumberFormat('gl-ES',{minimumFractionDigits:2,maximumFractionDigits:2}).format(difference)} puntos</b><span>respecto da convocatoria anterior</span>{:else}<span>Sen comparación dispoñible</span>{/if}</aside></div>
+  {#if current}<section class="metrics" aria-label="Indicadores electorais">{#each [['Censo electoral',current.censo],['Votantes',current.votantes],['Votos válidos',current.votos_validos],['En branco',current.votos_brancos],['Nulos',current.votos_nulos]] as [title,value]}<div><span>{title}</span><strong>{num(value)}</strong></div>{/each}</section>
+  <div class="panels"><section id="resultados"><h2>Votos por candidatura</h2><p class="hint">Porcentaxe sobre o total de votos válidos{#if current.nivel!=='municipio'} · {label(current)}{/if}</p>
+  {#if current.nivel !== 'municipio'}<p class="notice">A referencia municipal corresponde á mesma convocatoria. <button on:click={() => territory='municipio'}>Ver total municipal</button></p>{/if}
+  <div class="table-wrap"><table><thead><tr><th>Candidatura</th><th class="bar-heading">Distribución</th><th>Votos</th><th>% válidos</th>{#if current.nivel!=='municipio'}<th>Poio</th>{/if}</tr></thead><tbody>{#each candidates as c, i}<tr><th scope="row" title={c.nome}>{c.siglas}</th><td class="bar-cell"><div class="bar-track"><div class="bar" style={`width:${Math.min(100,ratio(c.votos,current.votos_validos) || 0)}%;background:${colors[c.siglas] || ['#917d5d','#507f78','#9a766c'][i%3]}`}></div></div></td><td>{num(c.votos)}</td><td>{pct(ratio(c.votos,current.votos_validos))}</td>{#if current.nivel!=='municipio'}<td>{#if municipal && municipal.candidaturas.filter(x=>x.siglas===c.siglas && x.nome===c.nome).length===1}{pct(ratio(municipal.candidaturas.find(x=>x.siglas===c.siglas && x.nome===c.nome)?.votos,municipal.votos_validos))}{:else}—{/if}</td>{/if}</tr>{/each}</tbody></table></div></section>
+  <section id="evolucion"><h2>Evolución da participación</h2><p class="hint">{types[type]} de Poio · {label(current)}</p>{#if current.nivel!=='municipio'}<p class="notice">Os límites das seccións poden cambiar entre convocatorias; a continuidade xeográfica non está verificada.</p>{/if}
+  {#if validHistory.length}<svg viewBox="0 0 600 230" role="img" aria-label="Gráfica de evolución da participación. Os valores están na táboa seguinte."><line x1="40" y1="35" x2="560" y2="35"/><line x1="40" y1="110" x2="560" y2="110"/><line x1="40" y1="185" x2="560" y2="185"/><text x="0" y="40">{maxY}%</text><text x="0" y="190">{minY}%</text><polyline points={points}/>{#each validHistory as r,i}<circle cx={x(i,validHistory.length)} cy={185-((ratio(r.votantes,r.censo) ?? minY)-minY)/(maxY-minY)*150} r="4"><title>{r.data}: {pct(ratio(r.votantes,r.censo))}</title></circle>{#if validHistory.length < 9 || i % Math.ceil(validHistory.length / 8) === 0 || i === validHistory.length-1}<text x={x(i,validHistory.length)} y="210" text-anchor="middle">{r.data.slice(0,4)}</text>{/if}{/each}</svg><details><summary>Ver táboa da evolución</summary><table><thead><tr><th>Convocatoria</th><th>Participación</th></tr></thead><tbody>{#each history as r}<tr><td>{readableDate(r.data)}</td><td>{pct(ratio(r.votantes,r.censo))}</td></tr>{/each}</tbody></table></details>{:else}<p>Non hai datos de participación para este ámbito.</p>{/if}</section></div>
+  <footer id="fontes"><div><a class="footer-brand" href="#inicio">epoio</a><p>Fonte dos datos / <a href={current.url_fonte}>{current.fonte}</a></p></div><p>{types[type]} {date.slice(0,4)} &nbsp; / &nbsp; {label(current)}</p><p class="method">A porcentaxe calcúlase sobre votos válidos, incluídos os brancos. A participación é votantes dividido entre censo. A cobertura territorial varía segundo a convocatoria; os datos ausentes non son ceros. O histórico é parcial e as condicións de reutilización das fontes deben revisarse antes da publicación.</p></footer>{/if}
+</main>

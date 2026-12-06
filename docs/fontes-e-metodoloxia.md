@@ -1,0 +1,9 @@
+# Fontes e metodoloxía
+
+O histórico `data/fontes/poio_eleccions_historico.csv` procede do material facilitado para o proxecto. Cada fila conserva a fonte e a ligazón indicadas no propio CSV; a maioría sinala Infoelectoral, Ministerio do Interior. O ficheiro de locais de 2023 é unha fonte independente baseada na relación indicada no propio ficheiro e non se utiliza automaticamente para outras eleccións. As condicións de reutilización das fontes deben verificarse antes de publicar; non se presume unha licenza para os datos.
+
+A porcentaxe de candidatura é votos divididos entre votos válidos, incluíndo brancos. A participación é votantes dividido entre censo. Un denominador ausente ou cero produce «Sen dato». Os resultados municipais son os rexistros municipais da fonte, nunca a suma de rexistros de niveis solapados. Para a comparación co municipio esíxese coincidencia de siglas e denominación; cando non hai correspondencia única móstrase un guión.
+
+O histórico é parcial. Os códigos territoriais consérvanse como texto orixinal, sen presumir equivalencias entre formatos. Os límites de sección poden cambiar e a continuidade territorial entre datas non está verificada. Non se asigna o voto exterior a territorios inferiores. O CSV non identifica sempre o carácter provisional ou definitivo.
+
+O esquema visual inicial é orientativo; os valores que se amosan proceden dos CSV. O importador conserva candidaturas coas mesmas siglas e denominación distinta. Os datos da fonte non se modificaron nin contrastaron individualmente con publicacións oficiais nesta entrega.
