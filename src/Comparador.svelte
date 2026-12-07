@@ -1,5 +1,7 @@
 <script lang="ts">
   import { compareCandidates, percentage, delta } from './lib/comparador.js';
+  import locais from './locais.json';
+  import { nomeTerritorio } from './lib/nomes-territorio.js';
   type Candidate = {siglas:string; nome:string; votos:number};
   type Result = {tipo_eleccion:string; data:string; nivel:string; distrito:string; seccion:string; mesa:string; censo:number|null; votantes:number|null; votos_validos:number|null; candidaturas:Candidate[]};
   export let data: Result[];
@@ -12,7 +14,7 @@
   let territoryA = initial.get('comp_territorio_a') || 'municipio';
   let territoryB = initial.get('comp_territorio_b') || '';
   const id = (r:Result) => r.nivel === 'municipio' ? 'municipio' : `${r.nivel}:${r.distrito}:${r.seccion}:${r.mesa}`;
-  const label = (r:Result) => r.nivel === 'municipio' ? 'Total municipal' : `${r.nivel === 'mesa' ? 'Mesa' : 'Sección'} ${r.distrito}-${r.seccion}${r.mesa ? '-'+r.mesa : ''}`;
+  const label = (r:Result) => nomeTerritorio(r, locais, data);
   const formatDate = (d:string) => new Date(d+'T12:00:00').toLocaleDateString('gl-ES',{day:'numeric',month:'long',year:'numeric'});
   const number = (n:number|null|undefined) => n == null ? '—' : new Intl.NumberFormat('gl-ES').format(n);
   const pct = (n:number|null) => n === null ? '—' : new Intl.NumberFormat('gl-ES',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n) + ' %';

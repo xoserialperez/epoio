@@ -1,5 +1,7 @@
 <script lang="ts">
   import raw from './datos.json';
+  import locais from './locais.json';
+  import { nomeTerritorio } from './lib/nomes-territorio.js';
   import Comparador from './Comparador.svelte';
   import Seccions from './Seccions.svelte';
   type Candidate = {siglas:string; nome:string; votos:number};
@@ -15,7 +17,7 @@
   const pct = (n:number|null|undefined) => n == null || !Number.isFinite(n) ? 'Sen dato' : new Intl.NumberFormat('gl-ES',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n) + ' %';
   const ratio = (a:number|null|undefined,b:number|null|undefined) => a != null && b != null && b > 0 ? 100*a/b : null;
   const id = (r:Result) => r.nivel === 'municipio' ? 'municipio' : `${r.nivel}:${r.distrito}:${r.seccion}:${r.mesa}`;
-  const label = (r:Result) => r.nivel === 'municipio' ? 'Total municipal' : `${r.nivel === 'mesa' ? 'Mesa' : 'Sección'} ${r.distrito}-${r.seccion}${r.mesa ? '-'+r.mesa : ''}`;
+  const label = (r:Result) => nomeTerritorio(r, locais, data);
   const readableDate = (d:string) => new Date(d+'T12:00:00').toLocaleDateString('gl-ES',{day:'numeric',month:'long',year:'numeric'});
   $: dates = [...new Set(data.filter(r=>r.tipo_eleccion===type).map(r=>r.data))].sort().reverse();
   $: if (!dates.includes(date)) date = dates[0];
