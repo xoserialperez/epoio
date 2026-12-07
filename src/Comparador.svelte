@@ -49,6 +49,7 @@
     {#if mode==='seccions'}<label><span>SECCIÓN B</span><select bind:value={territoryB}>{#each choicesB as r}<option value={id(r)}>{label(r)}</option>{/each}</select></label>{/if}
   </div>
   {#if left && right}
+    {#if type==='G' && (dateA==='2026-11-29' || (mode==='convocatorias' && dateB==='2026-11-29'))}<p class="notice">Os datos de 2026 son provisionais e corresponden ao escrutinio sen voto exterior (CERA).</p>{/if}
     <p class="comparison-context"><strong>A</strong> {formatDate(left.data)} · {label(left)} <span> / </span> <strong>B</strong> {formatDate(right.data)} · {label(right)}</p>
     {#if mode==='convocatorias' && left.nivel!=='municipio'}<p class="notice">Os límites dunha sección poden cambiar entre convocatorias. A continuidade xeográfica non está verificada.</p>{/if}
     <p class="notice">A diferenza é B menos A, en puntos porcentuais. Un guión indica que falta o dato ou non hai unha correspondencia exacta de candidatura; non se interpreta como cero.</p>
