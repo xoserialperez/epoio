@@ -9,7 +9,7 @@ def number(value):
 
 def load():
     groups = {}
-    for filename in ('poio_eleccions_historico.csv', 'xerais_2026_provisionais.csv'):
+    for filename in ('poio_eleccions_historico.csv', 'xerais_2026_provisionais.csv', 'autonomicas_2020_2024_seccions.csv'):
       with (ROOT / 'data/fontes' / filename).open(encoding='utf-8-sig', newline='') as f:
         for line, row in enumerate(csv.DictReader(f, delimiter=';'), 2):
             key = tuple(row[k] for k in ('tipo_eleccion', 'data', 'nivel', 'distrito', 'seccion', 'mesa'))
