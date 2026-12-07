@@ -26,5 +26,10 @@ def main():
     out = ROOT / 'src/datos.json'
     out.write_text(json.dumps(load(), ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
     print(f'Datos preparados: {out}')
+    with (ROOT / 'data/fontes/poio_locais_mesas_municipais_2023.csv').open(encoding='utf-8-sig', newline='') as f:
+        locais = list(csv.DictReader(f, delimiter=';'))
+    if len({r['codigo_mesa'] for r in locais}) != len(locais):
+        raise ValueError('Hai códigos de mesa duplicados na relación de locais')
+    (ROOT / 'src/locais.json').write_text(json.dumps(locais, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 
 if __name__ == '__main__': main()
