@@ -36,3 +36,18 @@ class DatosTest(unittest.TestCase):
                         key = (c['siglas'], c['nome'])
                         section_votes[key] = section_votes.get(key, 0) + c['votos']
                 self.assertEqual(section_votes, municipal_votes)
+
+    def test_xerais_2026_seccions(self):
+        results = [r for r in self.rows if r['tipo_eleccion'] == 'G' and r['data'] == '2026-11-29']
+        municipality = next(r for r in results if r['nivel'] == 'municipio')
+        sections = [r for r in results if r['nivel'] == 'seccion']
+        self.assertEqual(len(sections), 11)
+        for field in ('censo', 'votantes', 'votos_validos', 'votos_brancos', 'votos_nulos'):
+            self.assertEqual(sum(r[field] for r in sections), municipality[field])
+        totals = {(c['siglas'], c['nome']): 0 for c in municipality['candidaturas']}
+        for section in sections:
+            self.assertEqual(sum(c['votos'] for c in section['candidaturas']) + section['votos_brancos'], section['votos_validos'])
+            self.assertEqual(section['votos_validos'] + section['votos_nulos'], section['votantes'])
+            for candidate in section['candidaturas']:
+                totals[(candidate['siglas'], candidate['nome'])] += candidate['votos']
+        self.assertEqual(totals, {(c['siglas'], c['nome']): c['votos'] for c in municipality['candidaturas']})
