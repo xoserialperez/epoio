@@ -21,3 +21,18 @@ class DatosTest(unittest.TestCase):
         self.assertEqual(sum(c['votos'] for c in r['candidaturas']) + r['votos_brancos'], r['votos_validos'])
         self.assertEqual(len(r['candidaturas']), 10)
         self.assertIn('provisional', r['fonte'])
+
+    def test_autonomicas_2020_2024_por_seccion(self):
+        for year in ('2020', '2024'):
+            with self.subTest(year=year):
+                results = [r for r in self.rows if r['tipo_eleccion'] == 'A' and r['data'].startswith(year)]
+                municipio = next(r for r in results if r['nivel'] == 'municipio')
+                sections = [r for r in results if r['nivel'] == 'seccion']
+                self.assertEqual(len(sections), 11)
+                municipal_votes = {(c['siglas'], c['nome']): c['votos'] for c in municipio['candidaturas']}
+                section_votes = {}
+                for section in sections:
+                    for c in section['candidaturas']:
+                        key = (c['siglas'], c['nome'])
+                        section_votes[key] = section_votes.get(key, 0) + c['votos']
+                self.assertEqual(section_votes, municipal_votes)
