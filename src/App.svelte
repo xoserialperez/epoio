@@ -2,6 +2,7 @@
   import raw from './datos.json';
   import locais from './locais.json';
   import { nomeTerritorio } from './lib/nomes-territorio.js';
+  import { ambitoConsultable, resolverAmbito } from './lib/ambito.js';
   import Comparador from './Comparador.svelte';
   import Seccions from './Seccions.svelte';
   type Candidate = {siglas:string; nome:string; votos:number};
@@ -21,8 +22,8 @@
   const readableDate = (d:string) => new Date(d+'T12:00:00').toLocaleDateString('gl-ES',{day:'numeric',month:'long',year:'numeric'});
   $: dates = [...new Set(data.filter(r=>r.tipo_eleccion===type).map(r=>r.data))].sort().reverse();
   $: if (!dates.includes(date)) date = dates[0];
-  $: available = data.filter(r=>r.tipo_eleccion===type && r.data===date).sort((a,b)=>id(a).localeCompare(id(b)));
-  $: if (available.length && !available.some(r=>id(r)===territory)) territory='municipio';
+  $: available = data.filter(r=>r.tipo_eleccion===type && r.data===date && ambitoConsultable(r)).sort((a,b)=>id(a).localeCompare(id(b)));
+  $: if (available.length && !available.some(r=>id(r)===territory)) territory=resolverAmbito(territory,available);
   $: current = available.find(r=>id(r)===territory) || available[0];
   $: municipal = available.find(r=>r.nivel==='municipio');
   $: participation = current ? ratio(current.votantes,current.censo) : null;
@@ -42,7 +43,7 @@
 </script>
 
 <svelte:head><meta name="description" content="Resultados e evolución electoral no concello de Poio." /></svelte:head>
-<header><div class="nav"><a class="brand" href="#inicio" aria-label="epoio, inicio"><span class="mark"><i></i><i></i><i></i></span>epoio</a><nav aria-label="Navegación principal"><a href="#inicio">Visión xeral</a><a href="#seccions">Seccións e mesas</a><a href="#evolucion">Evolución</a><a href="#comparador">Comparador</a><a href="#fontes">Fontes e metodoloxía</a></nav></div></header>
+<header><div class="nav"><a class="brand" href="#inicio" aria-label="epoio, inicio"><span class="mark"><i></i><i></i><i></i></span>epoio</a><nav aria-label="Navegación principal"><a href="#inicio">Visión xeral</a><a href="#seccions">Seccións</a><a href="#evolucion">Evolución</a><a href="#comparador">Comparador</a><a href="#fontes">Fontes e metodoloxía</a></nav></div></header>
 <main id="inicio">
   <div class="hero"><div class="intro"><p class="eyebrow">ARQUIVO ELECTORAL <span>/</span> POIO</p><h1>Eleccións {types[type].toLowerCase()}</h1><p class="subtitle">{current ? readableDate(current.data) : ''} <span>·</span> <em>Concello de Poio, Pontevedra</em></p>
   {#if current && current.fonte.toLowerCase().includes('provisional')}<p class="notice">Resultados provisionais do escrutinio da noite electoral; non inclúen o voto exterior (CERA). O detalle por sección e mesa está pendente de validación.</p>{/if}
