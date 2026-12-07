@@ -11,3 +11,7 @@ O esquema visual inicial é orientativo; os valores que se amosan proceden dos C
 ## Comparador
 
 As candidaturas só se emparellan cando coinciden exactamente siglas e denominación e a identidade é única en ambas as seleccións. Os cambios de nome e coalición non se interpretan automaticamente; unha candidatura sen correspondencia non se converte en cero. A diferenza porcentual é o valor de B menos o de A, en puntos porcentuais. En comparacións históricas só se ofrecen códigos territoriais presentes nas dúas datas; esa coincidencia de código non certifica que os límites xeográficos sexan iguais.
+
+## Xerais do 29 de novembro de 2026
+
+Os datos municipais do Congreso son provisionais, correspondentes ao escrutinio da noite electoral sen voto exterior (CERA), difundidos por RTVE con fonte no Ministerio do Interior e contrastados con votomunicipal.es. Censo 14.153, votantes 11.435, válidos 11.313, brancos 127 e nulos 122. As cifras de todas as candidaturas suman 11.186 e, cos brancos, cadran cos votos válidos. Non se incorporaron os desagregados por mesa nin por sección: ao revisar unha fonte secundaria detectáronse incoherencias nas mesas 01-006-A e 01-006-B e os seus totais non cadraban cos municipais. As denominacións de PP, PSdeG-PSOE e BNG harmonízanse co histórico para permitir a comparación, mantendo a identidade da candidatura. Os resultados provisionais deberán substituírse cando se incorporen datos oficiais contrastados.
