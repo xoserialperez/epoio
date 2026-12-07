@@ -9,7 +9,8 @@ def number(value):
 
 def load():
     groups = {}
-    with (ROOT / 'data/fontes/poio_eleccions_historico.csv').open(encoding='utf-8-sig', newline='') as f:
+    for filename in ('poio_eleccions_historico.csv', 'xerais_2026_provisionais.csv'):
+      with (ROOT / 'data/fontes' / filename).open(encoding='utf-8-sig', newline='') as f:
         for line, row in enumerate(csv.DictReader(f, delimiter=';'), 2):
             key = tuple(row[k] for k in ('tipo_eleccion', 'data', 'nivel', 'distrito', 'seccion', 'mesa'))
             totals = {k: number(row[k]) for k in TOTALS}
@@ -18,7 +19,7 @@ def load():
                 groups[key].update(totals)
                 groups[key]['candidaturas'] = []
             elif any(groups[key][k] != v for k,v in totals.items()):
-                raise ValueError(f'Totais inconsistentes na liña {line}, {key}')
+                raise ValueError(f'Totais inconsistentes en {filename}, liña {line}, {key}')
             groups[key]['candidaturas'].append({'siglas': row['candidatura'], 'nome': row['denominacion'], 'votos': number(row['votos'])})
     return list(groups.values())
 
