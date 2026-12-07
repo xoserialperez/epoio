@@ -1,4 +1,5 @@
 node_modules/
 dist/
 src/datos.json
+src/locais.json
 __pycache__/
