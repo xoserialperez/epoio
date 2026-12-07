@@ -20,7 +20,11 @@ def load():
                 groups[key]['candidaturas'] = []
             elif any(groups[key][k] != v for k,v in totals.items()):
                 raise ValueError(f'Totais inconsistentes en {filename}, liña {line}, {key}')
-            groups[key]['candidaturas'].append({'siglas': row['candidatura'], 'nome': row['denominacion'], 'votos': number(row['votos'])})
+            nome = row['denominacion']
+            # O nome sindical do CSV é incorrecto para a candidatura electoral.
+            if row['candidatura'] == 'CIGA' and nome == 'CONFEDERACIÓN INTRASINDICAL GALEGA':
+                nome = 'Candidatura CIGA (denominación pendente de verificación)'
+            groups[key]['candidaturas'].append({'siglas': row['candidatura'], 'nome': nome, 'votos': number(row['votos'])})
     return list(groups.values())
 
 def main():
