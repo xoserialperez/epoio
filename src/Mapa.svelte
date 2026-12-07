@@ -2,8 +2,11 @@
   import { onMount } from 'svelte';
   import * as L from 'leaflet';
   import 'leaflet/dist/leaflet.css';
+  import locais from './locais.json';
+  import { nomeTerritorio } from './lib/nomes-territorio.js';
   import { cargarSeccions, chave } from './lib/mapa.js';
   export let sections:any[] = [];
+  export let data:any[] = [];
   export let date:string;
   export let territory:string;
   let container:HTMLDivElement;
@@ -29,7 +32,7 @@
       onEachFeature: (feature, polygon) => {
         const p=feature.properties, matches=grouped.get(chave(p.CDIS,p.CSEC)) || [];
         const wrap=document.createElement('div');
-        const title=document.createElement('strong'); title.textContent=`Distrito ${p.CDIS} · sección ${p.CSEC}`; wrap.append(title);
+        const title=document.createElement('strong'); title.textContent=matches.length===1 ? nomeTerritorio(matches[0], locais, data) : `Distrito ${p.CDIS} · sección ${p.CSEC}`; wrap.append(title);
         const info=document.createElement('p');
         if (matches.length===1) {
           const r=matches[0], max=Math.max(...r.candidaturas.map((c:any)=>c.votos));

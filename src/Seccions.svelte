@@ -1,6 +1,7 @@
 <script lang="ts">
   import locais from './locais.json';
   import Mapa from './Mapa.svelte';
+  import { nomeTerritorio } from './lib/nomes-territorio.js';
   type Candidate = {siglas:string; nome:string; votos:number};
   type Result = {tipo_eleccion:string; data:string; nivel:string; distrito:string; seccion:string; mesa:string; censo:number|null; votantes:number|null; votos_validos:number|null; candidaturas:Candidate[]};
   export let data:Result[];
@@ -21,13 +22,14 @@
 <section id="seccions" class="sections-overview">
   <p class="eyebrow">DETALLE TERRITORIAL / POIO</p><h2>Resultados por sección</h2>
   <p class="hint">Escolle unha sección para ver o detalle das candidaturas na convocatoria seleccionada.</p>
-  <Mapa {sections} {date} bind:territory />
+  <p class="hint">Os nomes indican os locais electorais das municipais de 2023 como referencia; os locais e os límites das seccións poden cambiar entre convocatorias.</p>
+  <Mapa {sections} {date} {data} bind:territory />
   {#if sections.length}
   <div class="table-wrap"><table class="sections-table"><thead><tr><th scope="col">Sección</th><th scope="col">Censo</th><th scope="col">Votantes</th><th scope="col">Participación</th><th scope="col">Candidatura máis votada</th><th scope="col">Detalle</th></tr></thead><tbody>
   {#each sections as section}
     {@const maximum = Math.max(...section.candidaturas.map(c=>c.votos))}
     {@const winners = section.candidaturas.filter(c=>c.votos===maximum)}
-    <tr><th scope="row">{section.distrito}-{section.seccion}</th><td>{fmt(section.censo)}</td><td>{fmt(section.votantes)}</td><td>{pct(section.votantes,section.censo)}</td><td>{winners.map(c=>c.siglas).join(' / ')} · {fmt(maximum)} votos</td><td><button class="section-button" on:click={()=>selectSection(section)} aria-label={`Ver resultados da sección ${section.distrito}-${section.seccion}`}>Ver resultados</button></td></tr>
+    <tr><th scope="row">{nomeTerritorio(section, locais, data)}</th><td>{fmt(section.censo)}</td><td>{fmt(section.votantes)}</td><td>{pct(section.votantes,section.censo)}</td><td>{winners.map(c=>c.siglas).join(' / ')} · {fmt(maximum)} votos</td><td><button class="section-button" on:click={()=>selectSection(section)} aria-label={`Ver resultados da sección ${section.distrito}-${section.seccion}`}>Ver resultados</button></td></tr>
   {/each}</tbody></table></div>
   {:else}<p>Non hai resultados por sección na convocatoria seleccionada.</p>{/if}
   {#if selected && type==='L' && date==='2023-05-28'}
@@ -39,5 +41,5 @@
         <p><a href={sectionLocations[0].fonte}>Fonte da relación de locais</a></p>
       {:else}<p>Non hai locais identificados para esta sección na relación dispoñible.</p>{/if}
     </div>
-  {:else if selected}<p class="notice">Os nomes dos locais só están dispoñibles para as municipais de 2023; non se aplican automaticamente a outras convocatorias.</p>{/if}
+  {:else if selected}<p class="notice">Os locais de referencia corresponden ás municipais de 2023 e poden non coincidir cos desta convocatoria.</p>{/if}
 </section>
