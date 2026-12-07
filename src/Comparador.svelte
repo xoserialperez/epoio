@@ -2,6 +2,7 @@
   import { compareCandidates, percentage, delta } from './lib/comparador.js';
   import locais from './locais.json';
   import { nomeTerritorio } from './lib/nomes-territorio.js';
+  import { ambitoConsultable, resolverAmbito } from './lib/ambito.js';
   type Candidate = {siglas:string; nome:string; votos:number};
   type Result = {tipo_eleccion:string; data:string; nivel:string; distrito:string; seccion:string; mesa:string; censo:number|null; votantes:number|null; votos_validos:number|null; candidaturas:Candidate[]};
   export let data: Result[];
@@ -22,11 +23,11 @@
   $: dates = [...new Set(data.filter(r=>r.tipo_eleccion===type).map(r=>r.data))].sort().reverse();
   $: if (!dates.includes(dateA)) dateA=dates[0];
   $: if (!dates.includes(dateB)) dateB=dates[1] || dates[0];
-  $: dayA = data.filter(r=>r.tipo_eleccion===type && r.data===dateA);
-  $: dayB = data.filter(r=>r.tipo_eleccion===type && r.data===(mode==='convocatorias' ? dateB : dateA));
+  $: dayA = data.filter(r=>r.tipo_eleccion===type && r.data===dateA && ambitoConsultable(r));
+  $: dayB = data.filter(r=>r.tipo_eleccion===type && r.data===(mode==='convocatorias' ? dateB : dateA) && ambitoConsultable(r));
   $: choicesA = dayA.filter(r=>mode==='seccions' ? r.nivel==='seccion' : dayB.some(b=>id(r)===id(b))).sort((a,b)=>id(a).localeCompare(id(b)));
   $: choicesB = dayB.filter(r=>r.nivel==='seccion').sort((a,b)=>id(a).localeCompare(id(b)));
-  $: if (choicesA.length && !choicesA.some(r=>id(r)===territoryA)) territoryA=id(choicesA[0]);
+  $: if (choicesA.length && !choicesA.some(r=>id(r)===territoryA)) territoryA=resolverAmbito(territoryA,choicesA);
   $: if (choicesB.length && (!choicesB.some(r=>id(r)===territoryB) || (mode==='seccions' && territoryA===territoryB && choicesB.length>1))) territoryB=id(choicesB.find(r=>id(r)!==territoryA) || choicesB[0]);
   $: left = choicesA.find(r=>id(r)===territoryA);
   $: right = mode==='convocatorias' ? dayB.find(r=>id(r)===territoryA) : choicesB.find(r=>id(r)===territoryB);
