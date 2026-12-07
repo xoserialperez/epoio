@@ -5,6 +5,7 @@
   import { ambitoConsultable, resolverAmbito } from './lib/ambito.js';
   import Comparador from './Comparador.svelte';
   import Seccions from './Seccions.svelte';
+  import EvolucionVoto from './EvolucionVoto.svelte';
   type Candidate = {siglas:string; nome:string; votos:number};
   type Result = {tipo_eleccion:string; data:string; nivel:string; distrito:string; seccion:string; mesa:string; censo:number|null; votantes:number|null; votos_validos:number|null; votos_brancos:number|null; votos_nulos:number|null; fonte:string; url_fonte:string; candidaturas:Candidate[]};
   const data = raw as Result[];
@@ -33,6 +34,7 @@
   $: difference = participation != null && previousPct != null ? participation-previousPct : null;
   $: candidates = current ? [...current.candidaturas].sort((a,b)=>b.votos-a.votos) : [];
   $: history = data.filter(r=>r.tipo_eleccion===type && id(r)===territory).sort((a,b)=>a.data.localeCompare(b.data));
+  $: voteHistory = [...dates].sort().map(d => history.find(r => r.data === d) || {data:d, votos_validos:null, candidaturas:[]});
   $: validHistory = history.filter(r=>ratio(r.votantes,r.censo)!==null);
   $: minY = Math.max(0, Math.floor((Math.min(...validHistory.map(r=>ratio(r.votantes,r.censo)!),60)-5)/10)*10);
   $: maxY = Math.min(100, Math.ceil((Math.max(...validHistory.map(r=>ratio(r.votantes,r.censo)!),70)+5)/10)*10);
@@ -55,6 +57,7 @@
   <div class="table-wrap"><table><thead><tr><th>Candidatura</th><th class="bar-heading">Distribución</th><th>Votos</th><th>% válidos</th>{#if current.nivel!=='municipio'}<th>Poio</th>{/if}</tr></thead><tbody>{#each candidates as c, i}<tr><th scope="row" title={c.nome}>{c.siglas}</th><td class="bar-cell"><div class="bar-track"><div class="bar" style={`width:${Math.min(100,ratio(c.votos,current.votos_validos) || 0)}%;background:${colors[c.siglas] || ['#917d5d','#507f78','#9a766c'][i%3]}`}></div></div></td><td>{num(c.votos)}</td><td>{pct(ratio(c.votos,current.votos_validos))}</td>{#if current.nivel!=='municipio'}<td>{#if municipal && municipal.candidaturas.filter(x=>x.siglas===c.siglas && x.nome===c.nome).length===1}{pct(ratio(municipal.candidaturas.find(x=>x.siglas===c.siglas && x.nome===c.nome)?.votos,municipal.votos_validos))}{:else}—{/if}</td>{/if}</tr>{/each}</tbody></table></div></section>
   <section id="evolucion"><h2>Evolución da participación</h2><p class="hint">{types[type]} de Poio · {label(current)}</p>{#if current.nivel!=='municipio'}<p class="notice">Os límites das seccións poden cambiar entre convocatorias; a continuidade xeográfica non está verificada.</p>{/if}
   {#if validHistory.length}<svg viewBox="0 0 600 230" role="img" aria-label="Gráfica de evolución da participación. Os valores están na táboa seguinte."><line x1="40" y1="35" x2="560" y2="35"/><line x1="40" y1="110" x2="560" y2="110"/><line x1="40" y1="185" x2="560" y2="185"/><text x="0" y="40">{maxY}%</text><text x="0" y="190">{minY}%</text><polyline points={points}/>{#each validHistory as r,i}<circle cx={x(i,validHistory.length)} cy={185-((ratio(r.votantes,r.censo) ?? minY)-minY)/(maxY-minY)*150} r="4"><title>{r.data}: {pct(ratio(r.votantes,r.censo))}</title></circle>{#if validHistory.length < 9 || i % Math.ceil(validHistory.length / 8) === 0 || i === validHistory.length-1}<text x={x(i,validHistory.length)} y="210" text-anchor="middle">{r.data.slice(0,4)}</text>{/if}{/each}</svg><details><summary>Ver táboa da evolución</summary><table><thead><tr><th>Convocatoria</th><th>Participación</th></tr></thead><tbody>{#each history as r}<tr><td>{readableDate(r.data)}</td><td>{pct(ratio(r.votantes,r.censo))}</td></tr>{/each}</tbody></table></details>{:else}<p>Non hai datos de participación para este ámbito.</p>{/if}</section></div>
+  <EvolucionVoto history={voteHistory} isSection={current.nivel !== 'municipio'} label={`${types[type]} · ${label(current)}`} />
   <Seccions {data} {type} {date} bind:territory />
   <Comparador {data} />
   <footer id="fontes"><div><a class="footer-brand" href="#inicio">epoio</a><p>Fonte dos datos / <a href={current.url_fonte}>{current.fonte}</a></p></div><p>{types[type]} {date.slice(0,4)} &nbsp; / &nbsp; {label(current)}</p><p class="method">A porcentaxe calcúlase sobre votos válidos, incluídos os brancos. A participación é votantes dividido entre censo. A cobertura territorial varía segundo a convocatoria; os datos ausentes non son ceros. O histórico é parcial e as condicións de reutilización das fontes deben revisarse antes da publicación.</p></footer>{/if}
