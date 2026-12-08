@@ -21,7 +21,7 @@
 </script>
 <section id="seccions" class="sections-overview">
   <p class="eyebrow">DETALLE TERRITORIAL / POIO</p><h2>Resultados por sección</h2>
-  <p class="hint">Escolle unha sección para ver o detalle das candidaturas. Os nomes marcados como referencia proceden dos locais de 2023; os límites e locais poden ter cambiado.</p>
+  <p class="hint">Escolle unha sección para ver o detalle das candidaturas. Os nomes de localidades son identificativos; nas outras convocatorias úsase como referencia a correspondencia das seccións de 2023, cuxos límites poden ter cambiado.</p>
   <Mapa {sections} {date} bind:territory />
   {#if sections.length}
   <div class="table-wrap"><table class="sections-table"><thead><tr><th scope="col">Sección</th><th scope="col">Censo</th><th scope="col">Votantes</th><th scope="col">Participación</th><th scope="col">Candidatura máis votada</th><th scope="col">Detalle</th></tr></thead><tbody>
@@ -40,5 +40,5 @@
         <p><a href={sectionLocations[0].fonte}>Fonte da relación de locais</a></p>
       {:else}<p>Non hai locais identificados para esta sección na relación dispoñible.</p>{/if}
     </div>
-  {:else if selected}<p class="notice">Os nomes son unha referencia dos locais de 2023 para o mesmo código; non confirman os límites nin os locais desta convocatoria.</p>{/if}
+  {:else if selected}<p class="notice">Os nomes de localidades usan como referencia os códigos de sección de 2023; non confirman os límites nin os locais desta convocatoria.</p>{/if}
 </section>
