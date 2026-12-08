@@ -2,6 +2,8 @@ import { resolveParty } from './partidos.js';
 // Escrutinio definitivo publicado pola Xunta Electoral Central, BOE 244/2023, p. 136757.
 /** @type {Record<string, {total:number, fonte:string, verifiedAt:string, resultados:Record<string,number>}>} */
 export const eleccionsConcelleiros = {
+  '2003-05-25': { total:17, fonte:'https://www.boe.es/boe/dias/2003/07/03/pdfs/C00001-00700.pdf#page=509', verifiedAt:'2026-12-08', resultados:{pp:5,psoe:2,bng:9,cds:1} },
+  '2007-05-27': { total:17, fonte:'https://www.boe.es/boe/dias/2007/07/07/pdfs/C00001-00624.pdf#page=442', verifiedAt:'2026-12-08', resultados:{pp:7,psoe:3,bng:7,idep:0} },
   '2023-05-28': { total:17, fonte:'https://www.boe.es/boe/dias/2023/10/12/pdfs/BOE-A-2023-21146.pdf#page=237', verifiedAt:'2026-12-08', resultados:{pp:10,psoe:4,bng:3,mxp:0} }
 };
 export function concelleiros(data, candidatura) {

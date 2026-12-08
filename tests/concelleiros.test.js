@@ -10,3 +10,5 @@ test('O resultado oficial de 2023 suma a corporación, preservando cero e ausenc
 test('Variación require ambos datos',()=>{
  assert.equal(variacionEscanos(3,5),-2);assert.equal(variacionEscanos(5,3),2);assert.equal(variacionEscanos(3,3),0);assert.equal(variacionEscanos(0,null),null);
 });
+
+test('As actas oficiais incorporadas suman o total de cada corporación',()=>{ for(const e of Object.values(eleccionsConcelleiros)) assert.equal(Object.values(e.resultados).reduce((a,b)=>a+b,0),e.total); assert.equal(concelleiros('2007-05-27',{siglas:'I DE P',nome:'INDEPENDIENTES DE POIO'}),0); assert.equal(concelleiros('2003-05-25',{siglas:'CDS',nome:'CENTRO DEMOCRATICO SOCIAL'}),1); });
