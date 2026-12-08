@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { resolveParty } from './lib/partidos.js';
   import { onMount } from 'svelte';
   import * as L from 'leaflet';
   import 'leaflet/dist/leaflet.css';
@@ -30,7 +31,7 @@
         const info=document.createElement('p');
         if (matches.length===1) {
           const r=matches[0], max=Math.max(...r.candidaturas.map((c:any)=>c.votos));
-          info.textContent=r.candidaturas.length ? `Máis votada: ${r.candidaturas.filter((c:any)=>c.votos===max).map((c:any)=>c.siglas).join(' / ')} · ${fmt(max)} votos` : 'Sen candidaturas dispoñibles';
+          info.textContent=r.candidaturas.length ? `Máis votada: ${r.candidaturas.filter((c:any)=>c.votos===max).map((c:any)=>resolveParty(c).nome).join(' / ')} · ${fmt(max)} votos` : 'Sen candidaturas dispoñibles';
           wrap.append(info);
           const button=document.createElement('button'); button.type='button'; button.textContent='Ver resultados';
           button.addEventListener('click',()=> { territory=`seccion:${r.distrito}:${r.seccion}:`; document.getElementById('resultados')?.scrollIntoView({behavior:'smooth'}); });

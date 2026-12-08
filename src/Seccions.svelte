@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { resolveParty } from './lib/partidos.js';
   import locais from './locais.json';
   import Mapa from './Mapa.svelte';
   import { nomeTerritorio } from './lib/nomes-territorio.js';
@@ -28,7 +29,7 @@
   {#each sections as section}
     {@const maximum = Math.max(...section.candidaturas.map(c=>c.votos))}
     {@const winners = section.candidaturas.filter(c=>c.votos===maximum)}
-    <tr><th scope="row">{nomeTerritorio(section, locais, data)}</th><td>{fmt(section.censo)}</td><td>{fmt(section.votantes)}</td><td>{pct(section.votantes,section.censo)}</td><td>{winners.map(c=>c.siglas).join(' / ')} · {fmt(maximum)} votos</td><td><button class="section-button" on:click={()=>selectSection(section)} aria-label={`Ver resultados da sección ${section.distrito}-${section.seccion}`}>Ver resultados</button></td></tr>
+    <tr><th scope="row">{nomeTerritorio(section, locais, data)}</th><td>{fmt(section.censo)}</td><td>{fmt(section.votantes)}</td><td>{pct(section.votantes,section.censo)}</td><td>{winners.map(c=>resolveParty(c).nome).join(' / ')} · {fmt(maximum)} votos</td><td><button class="section-button" on:click={()=>selectSection(section)} aria-label={`Ver resultados da sección ${section.distrito}-${section.seccion}`}>Ver resultados</button></td></tr>
   {/each}</tbody></table></div>
   {:else}<p>Non hai resultados por sección na convocatoria seleccionada.</p>{/if}
   {#if selected && type==='L' && date==='2023-05-28'}
