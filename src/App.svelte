@@ -80,6 +80,7 @@
     <section class="council"><h2>Corporación elixida</h2>
     {#if eleccionsConcelleiros[date]}{@const election = eleccionsConcelleiros[date]}
       <p>{election.total} concelleiros · maioría absoluta: {Math.floor(election.total/2)+1} · <a href={election.fonte}>Fonte oficial</a></p>
+      {#if candidates.some(c => concelleiros(date,c) == null) || candidates.reduce((sum,c) => sum + (concelleiros(date,c) ?? 0),0) !== election.total}<p class="notice" role="status">A representación está incompleta ou non coincide co total oficial; revisa a fonte antes de interpretala.</p>{/if}
       <div class="seat-list">{#each candidates as c}{@const seats = concelleiros(date,c)}{#if seats != null && seats > 0}<div><strong>{resolveParty(c).nome}: {seats}</strong><div aria-label={`${seats} concelleiros de ${resolveParty(c).nome}`}>{#each Array(seats) as _}<span class="seat" style={`background:${corPartido(c)}`}></span>{/each}</div></div>{/if}{/each}</div>
     {:else}<p>Sen datos oficiais de concelleiros incorporados para esta convocatoria.</p>{/if}</section>
   {/if}
