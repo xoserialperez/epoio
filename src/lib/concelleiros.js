@@ -4,6 +4,9 @@ import { resolveParty } from './partidos.js';
 export const eleccionsConcelleiros = {
   '2003-05-25': { total:17, fonte:'https://www.boe.es/boe/dias/2003/07/03/pdfs/C00001-00700.pdf#page=509', verifiedAt:'2026-12-08', resultados:{pp:5,psoe:2,bng:9,cds:1} },
   '2007-05-27': { total:17, fonte:'https://www.boe.es/boe/dias/2007/07/07/pdfs/C00001-00624.pdf#page=442', verifiedAt:'2026-12-08', resultados:{pp:7,psoe:3,bng:7,idep:0} },
+  '2011-05-22': { total:17, fonte:'https://www.boe.es/boe/dias/2011/07/27/pdfs/BOE-A-2011-12958.pdf#page=627', verifiedAt:'2026-12-08', resultados:{pp:7,psoe:2,bng:8} },
+  '2015-05-24': { total:17, fonte:'https://www.boe.es/boe/dias/2015/08/11/pdfs/BOE-A-2015-9031.pdf#page=659', verifiedAt:'2026-12-08', resultados:{pp:7,psoe:3,bngaa:7,sonpoio:0,cxgcctt:0} },
+  '2019-05-26': { total:17, fonte:'https://www.boe.es/boe/dias/2019/09/17/pdfs/BOE-A-2019-13263.pdf#page=430', verifiedAt:'2026-12-08', resultados:{pp:8,psoe:3,bng:5,apoio:1,mxp:0} },
   '2023-05-28': { total:17, fonte:'https://www.boe.es/boe/dias/2023/10/12/pdfs/BOE-A-2023-21146.pdf#page=237', verifiedAt:'2026-12-08', resultados:{pp:10,psoe:4,bng:3,mxp:0} }
 };
 export function concelleiros(data, candidatura) {

@@ -4,6 +4,9 @@ const catalogo = [
   { id:'ap', nome:'AP', grupo:'AP / PP', cor:'#326ca2', alias:['AP'] },
   { id:'bng', nome:'BNG', grupo:'BNG', cor:'#287b90', alias:['BNG','B.N.G.'] },
   { id:'psoe', nome:'PSdeG-PSOE', grupo:'PSOE / PSdeG', cor:'#b13442', alias:['PSOE','P.S.O.E.','PSDEG-PSOE','P_SDE_G_PSOE','PS G/PSOE','PSG-PSOE','PSDG-PSOE'] },
+  { id:'apoio', nome:'aPOIO', grupo:null, cor:'#725692', alias:['aPOIO'] },
+  { id:'sonpoio', nome:'SON DE POIO', grupo:null, cor:'#57734a', alias:['SON DE POIO'] },
+  { id:'cxgcctt', nome:'CxG-CCTT', grupo:null, cor:'#776341', alias:['CxG-CCTT'] },
   { id:'cds', nome:'CDS', grupo:null, cor:'#64498c', alias:['CDS','C.D.S.'] },
   { id:'idep', nome:'I DE P', grupo:null, cor:'#80672b', alias:['I DE P'] },
   { id:'mxp', nome:'MXP', grupo:null, cor:'#80672b', alias:['MXP'] }
@@ -20,6 +23,7 @@ export function resolveParty(c) {
     'BLOQUE NACIONALISTA GALEGO-ASEMBLEAS ABERTAS'
   ].map(normalizar));
   const coalicion=normalizar(c.siglas)==='BNG' && coalicionsBng.has(normalizar(c.nome));
+  if (coalicion && normalizar(c.nome)===normalizar('BLOQUE NACIONALISTA GALEGO-ASEMBLEAS ABERTAS')) return {id:'bngaa',nome:c.nome,grupo:JSON.stringify([c.siglas,c.nome]),cor:'#287b90',originalName:c.nome};
   const p=coalicion ? undefined : indice.get(normalizar(c.siglas));
   if (p) return {...p, grupo:p.grupo || JSON.stringify([c.siglas,c.nome]), originalName:c.nome};
   const cores=['#6c4a78','#7a5528','#315f73','#82614c','#536733','#874f5a','#325f52','#5d587c'];
