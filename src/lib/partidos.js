@@ -12,11 +12,19 @@ const normalizar = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUppe
 const indice = new Map();
 for (const p of catalogo) for (const alias of p.alias) { const k=normalizar(alias); if(indice.has(k) && indice.get(k)!==p) throw new Error(`Alias duplicado: ${alias}`); indice.set(k,p); }
 export function resolveParty(c) {
-  const p=indice.get(normalizar(c.siglas));
+  // As mesmas siglas apareceron en coalicións distintas; non atribuír os seus votos nin escanos ao BNG en solitario.
+  const coalicionsBng = new Set([
+    'BLOQUE NACIONALISTA GALEGO - GALEUSCA',
+    'BLOQUE NACIONALISTA GALEGO (EUROPA DOS POBOS-VERDES)',
+    'BLOQUE NACIONALISTA GALEGO - OS POBOS DECIDEN',
+    'BLOQUE NACIONALISTA GALEGO-ASEMBLEAS ABERTAS'
+  ].map(normalizar));
+  const coalicion=normalizar(c.siglas)==='BNG' && coalicionsBng.has(normalizar(c.nome));
+  const p=coalicion ? undefined : indice.get(normalizar(c.siglas));
   if (p) return {...p, grupo:p.grupo || JSON.stringify([c.siglas,c.nome]), originalName:c.nome};
   const cores=['#6c4a78','#7a5528','#315f73','#82614c','#536733','#874f5a','#325f52','#5d587c'];
   const chave=JSON.stringify([c.siglas,c.nome]);
   let hash=0; for (const letra of chave) hash=(hash*31+letra.codePointAt(0))>>>0;
-  return {id:null,nome:c.siglas,grupo:chave,cor:cores[hash%cores.length],originalName:c.nome};
+  return {id:null,nome:coalicion ? c.nome : c.siglas,grupo:chave,cor:cores[hash%cores.length],originalName:c.nome};
 }
 export const corPartido = c => resolveParty(c).cor;

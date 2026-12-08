@@ -14,3 +14,5 @@ test('non suma coincidencias ambiguas nin converte ausencia en cero', () => {
 });
 
 test('As cores de candidaturas sen catálogo son estables e non dependen da orde', async () => { const {corPartido}=await import('../src/lib/partidos.js'); const c={siglas:'XYZ',nome:'Candidatura local'}; assert.equal(corPartido(c),corPartido({...c})); });
+
+test('Coalicións con siglas BNG mantéñense separadas do BNG en solitario', () => { for(const nome of ['BLOQUE NACIONALISTA GALEGO-ASEMBLEAS ABERTAS','BLOQUE NACIONALISTA GALEGO - GALEUSCA','BLOQUE NACIONALISTA GALEGO (EUROPA DOS POBOS-VERDES)','BLOQUE NACIONALISTA GALEGO - OS POBOS DECIDEN']) assert.notEqual(grupo({siglas:'BNG',nome}),'BNG'); });
