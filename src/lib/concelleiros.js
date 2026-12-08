@@ -1,0 +1,11 @@
+import { resolveParty } from './partidos.js';
+// Escrutinio definitivo publicado pola Xunta Electoral Central, BOE 244/2023, p. 136757.
+/** @type {Record<string, {total:number, fonte:string, verifiedAt:string, resultados:Record<string,number>}>} */
+export const eleccionsConcelleiros = {
+  '2023-05-28': { total:17, fonte:'https://www.boe.es/boe/dias/2023/10/12/pdfs/BOE-A-2023-21146.pdf#page=237', verifiedAt:'2026-12-08', resultados:{pp:10,psoe:4,bng:3,mxp:0} }
+};
+export function concelleiros(data, candidatura) {
+  const id=resolveParty(candidatura).id, eleccion=eleccionsConcelleiros[data];
+  return id && eleccion && Object.hasOwn(eleccion.resultados,id) ? eleccion.resultados[id] : null;
+}
+export function variacionEscanos(actual, anterior) { return actual == null || anterior == null ? null : actual-anterior; }

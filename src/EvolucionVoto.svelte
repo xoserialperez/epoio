@@ -1,10 +1,13 @@
 <script lang="ts">
+  import { corPartido } from './lib/partidos.js';
+  import { concelleiros } from './lib/concelleiros.js';
   import { grupo, nomeGrupo, votosGrupo } from './lib/series-voto.js';
   type Candidate = {siglas:string; nome:string; votos:number};
   type Result = {data:string; votos_validos:number|null; candidaturas:Candidate[]};
   export let history: Result[] = [];
   export let label = '';
   export let isSection = false;
+  export let isMunicipal = false;
   const palette = ['#326ca2','#b95158','#61a0af','#907849','#507f78','#9a766c','#8366a0','#d38943'];
   const key = grupo;
   const percent = (c:Candidate|undefined,r:Result) => c && r.votos_validos && r.votos_validos > 0 ? 100*c.votos/r.votos_validos : null;
@@ -15,7 +18,8 @@
   $: choices = Array.from(new Map(history.flatMap(r=>r.candidaturas.map(c=>[key(c),c] as [string,Candidate]))).entries()).sort((a,b)=>Math.max(...history.map(r=>r.candidaturas.find(c=>key(c)===b[0])?.votos ?? 0))-Math.max(...history.map(r=>r.candidaturas.find(c=>key(c)===a[0])?.votos ?? 0)));
   $: newSignature = history.map(r=>r.data).join('|')+';'+label;
   $: if (newSignature !== signature) { signature = newSignature; selected = choices.slice(0,5).map(([k])=>k); }
-  $: series = choices.filter(([k])=>selected.includes(k)).map(([k,c],i)=>({key:k,c,color:palette[i%palette.length], values:history.map(r=>{const candidate=r.candidaturas.find(item=>key(item)===k); return mode==='votes' ? votosGrupo(r.candidaturas,k) : percent(candidate && votosGrupo(r.candidaturas,k) !== null ? candidate : undefined,r);})}));
+  $: series = choices.filter(([k])=>selected.includes(k)).map(([k,c],i)=>({key:k,c,color:corPartido(c), values:history.map(r=>{const candidate=r.candidaturas.find(item=>key(item)===k); return mode==='seats' ? (candidate ? concelleiros(r.data,candidate) : null) : mode==='votes' ? votosGrupo(r.candidaturas,k) : percent(candidate && votosGrupo(r.candidaturas,k) !== null ? candidate : undefined,r);})}));
+  $: if ((!isMunicipal || isSection) && mode === 'seats') mode = 'percent';
   $: maximum = Math.max(1,...series.flatMap(s=>s.values.filter((v):v is number=>v!==null)));
   const x = (i:number,n:number) => n===1 ? 300 : 55+i*510/(n-1);
   const y = (v:number,max:number) => 190-v/max*150;
@@ -24,7 +28,7 @@
 <section class="vote-evolution" aria-labelledby="vote-title">
   <h2 id="vote-title">Evolución do voto</h2>
   <p class="hint">{label} · Cada punto corresponde a unha convocatoria do tipo de elección seleccionado.</p>
-  <div class="controls"><label>Indicador <select bind:value={mode}><option value="percent">Porcentaxe de votos válidos</option><option value="votes">Número de votos</option></select></label></div>
+  <div class="controls"><label>Indicador <select bind:value={mode}><option value="percent">Porcentaxe de votos válidos</option><option value="votes">Número de votos</option>{#if isMunicipal && !isSection}<option value="seats">Concelleiros</option>{/if}</select></label></div>
   <fieldset><legend>Candidaturas</legend><div class="candidate-options">{#each choices as [k,c]}<label><input type="checkbox" value={k} bind:group={selected} /> {nomeGrupo(c)}</label>{/each}</div></fieldset>
   {#if history.length && series.length}
     <svg viewBox="0 0 600 230" role="img" aria-label="Evolución do voto por candidatura. Os valores están na táboa seguinte.">
@@ -34,7 +38,7 @@
         {#each s.values as v,i}
           {#if v !== null}
             {#if i > 0 && s.values[i-1] !== null}<line class="series-line" x1={x(i-1,history.length)} y1={y((s.values[i-1] ?? 0),maximum)} x2={x(i,history.length)} y2={y(v,maximum)} style={`stroke:${s.color}`}/>{/if}
-            <circle cx={x(i,history.length)} cy={y(v,maximum)} r="4" style={`fill:${s.color}`}><title>{nomeGrupo(s.c)} · {history[i].data}: {mode === 'percent' ? fmt(v) : v + ' votos'}</title></circle>
+            <circle cx={x(i,history.length)} cy={y(v,maximum)} r="4" style={`fill:${s.color}`}><title>{nomeGrupo(s.c)} · {history[i].data}: {mode === 'percent' ? fmt(v) : v + (mode === 'seats' ? ' concelleiros' : ' votos')}</title></circle>
           {/if}
         {/each}
       {/each}
@@ -43,7 +47,7 @@
     <div class="legend">{#each series as s}<span><i style={`background:${s.color}`}></i>{nomeGrupo(s.c)}</span>{/each}</div>
     <div class="table-wrap"><table><thead><tr><th>Convocatoria</th>{#each series as s}<th title={s.c.nome}>{nomeGrupo(s.c)}</th>{/each}</tr></thead><tbody>{#each history as r,i}<tr><th scope="row">{r.data}</th>{#each series as s}<td>{s.values[i] === null ? '—' : mode === 'percent' ? fmt(s.values[i]) : new Intl.NumberFormat('gl-ES').format(s.values[i] ?? 0)}</td>{/each}</tr>{/each}</tbody></table></div>
   {:else}<p>Non hai datos ou candidaturas seleccionadas para amosar.</p>{/if}
-  <p class="hint">— indica datos non dispoñibles ou candidatura non identificada nesa convocatoria; non se interpreta como cero. As series AP / PP, BNG e PSOE / PSdeG agrupan as candidaturas históricas identificadas, incluídas coalicións: os votos dunha coalición non son atribuíbles só a un dos seus integrantes. Se coinciden dúas candidaturas do mesmo grupo nunha convocatoria, non se suman e amósase unha ausencia. As demais mantéñense separadas por siglas e denominación.</p>
+  <p class="hint">— indica datos non dispoñibles ou candidatura non identificada nesa convocatoria; non se interpreta como cero. As series AP / PP, BNG e PSOE / PSdeG agrupan as candidaturas históricas identificadas, as coalicións non verificadas mantéñense separadas. Se coinciden dúas candidaturas do mesmo grupo nunha convocatoria, non se suman e amósase unha ausencia. As demais mantéñense separadas por siglas e denominación.</p>
   {#if isSection}<p class="hint">Os límites das seccións poden cambiar entre convocatorias; a continuidade xeográfica non está verificada.</p>{/if}
 </section>
 <style>
