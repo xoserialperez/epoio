@@ -4,6 +4,17 @@ const catalogo = [
   { id:'ap', nome:'AP', grupo:'AP / PP', cor:'#326ca2', alias:['AP'] },
   { id:'bng', nome:'BNG', grupo:'BNG', cor:'#287b90', alias:['BNG','B.N.G.'] },
   { id:'psoe', nome:'PSdeG-PSOE', grupo:'PSOE / PSdeG', cor:'#b13442', alias:['PSOE','P.S.O.E.','PSDEG-PSOE','P_SDE_G_PSOE','PS G/PSOE','PSG-PSOE','PSDG-PSOE'] },
+  { id:'ucd', nome:'UCD', grupo:null, cor:'#756b28', alias:['UCD'] },
+  { id:'cd', nome:'CD', grupo:null, cor:'#665d8a', alias:['CD'] },
+  { id:'bnpg', nome:'BN-PG', grupo:null, cor:'#347c77', alias:['BN-PG'] },
+  { id:'ap1983', nome:'AP-PDP-UL', grupo:null, cor:'#326ca2', alias:['AP-PDP-UL'] },
+  { id:'ciga', nome:'CIGA', grupo:null, cor:'#857339', alias:['CIGA'] },
+  { id:'pg', nome:'PG', grupo:null, cor:'#537446', alias:['PG'] },
+  { id:'indep1', nome:'INDEP 1', grupo:null, cor:'#765f52', alias:['INDEP 1'] },
+  { id:'indep2', nome:'INDEP 2', grupo:null, cor:'#726344', alias:['INDEP 2'] },
+  { id:'indep3', nome:'INDEP 3', grupo:null, cor:'#476474', alias:['INDEP 3'] },
+  { id:'indep4', nome:'INDEP 4', grupo:null, cor:'#604b78', alias:['INDEP 4'] },
+  { id:'indep5', nome:'INDEP 5', grupo:null, cor:'#6f614c', alias:['INDEP 5'] },
   { id:'indep1987', nome:'IP.', grupo:null, cor:'#6f6354', alias:['IP.'] },
   { id:'png', nome:'PNG', grupo:null, cor:'#61784b', alias:['PNG'] },
   { id:'avpoio', nome:'AVPOIO', grupo:null, cor:'#8a6743', alias:['AVPOIO'] },
@@ -23,6 +34,11 @@ const normalizar = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUppe
 const indice = new Map();
 for (const p of catalogo) for (const alias of p.alias) { const k=normalizar(alias); if(indice.has(k) && indice.get(k)!==p) throw new Error(`Alias duplicado: ${alias}`); indice.set(k,p); }
 export function resolveParty(c) {
+  // En 1979 as dúas listas empregan as mesmas siglas; só a denominación permite diferencialas.
+  if (normalizar(c.siglas)==='ELECTORES') {
+    const n=normalizar(c.nome);
+    if (n==='AGRUPACIONDEELECTORES1' || n==='AGRUPACIONDEELECTORES2') return {id:n.endsWith('1')?'electores1979a':'electores1979b',nome:c.nome,grupo:JSON.stringify([c.siglas,c.nome]),cor:n.endsWith('1')?'#725f4f':'#5d6b77',originalName:c.nome};
+  }
   // As mesmas siglas apareceron en coalicións distintas; non atribuír os seus votos nin escanos ao BNG en solitario.
   const coalicionsBng = new Set([
     'BLOQUE NACIONALISTA GALEGO - GALEUSCA',
