@@ -6,3 +6,92 @@
 .council{border-top:1px solid #cbd4c8;padding:32px 0}.seat-list{display:flex;flex-wrap:wrap;gap:24px}.seat{display:inline-block;width:15px;height:15px;border-radius:50%;margin:7px 4px 0 0}
 
 .party-mark{display:inline-block;width:.7rem;height:.7rem;border-radius:50%;margin-right:.4rem}
+
+/* Navegación e resumo da convocatoria */
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -5rem;
+  z-index: 5;
+  padding: .8rem 1rem;
+  background: white;
+}
+.skip-link:focus { top: .5rem; }
+:where(a, button, select, summary):focus-visible {
+  outline: 3px solid #337dc5;
+  outline-offset: 3px;
+}
+.nav { min-height: 70px; gap: clamp(24px, 5vw, 72px); }
+.brand { font-size: 40px; }
+.nav nav { gap: 5px; }
+.nav nav a { color: #d7e3dd; font-weight: normal; padding: 12px 14px; border-radius: 6px; }
+.nav nav a[aria-current="page"] { color: white; background: #294842; font-weight: bold; }
+.hero { align-items: stretch; }
+.filters label, .compare-controls label {
+  border-radius: 8px;
+  background: white;
+  border: 1px solid #cbd4c8;
+}
+.filters label:focus-within, .compare-controls label:focus-within { border-color: #12645b; }
+.filters select, .compare-controls select { min-height: 32px; }
+.participation { border-radius: 12px; min-height: 205px; gap: 6px; }
+.participation strong { font-variant-numeric: tabular-nums; }
+.metrics { margin: 24px 0; gap: 1px; border: 1px solid #cbd4c8; border-radius: 10px; overflow: hidden; background: #cbd4c8; }
+.metrics div:nth-child(n) { border: 0; padding: 15px 18px; background: #fff; }
+.metrics span { font-size: 14px; }
+.metrics strong { margin-top: 4px; font-size: 32px; }
+.section-nav { gap: 3px 8px; padding: 6px 0; border-block: 1px solid #cbd4c8; }
+.section-nav a, .section-nav a:first-child { color: #205b52; font-weight: 600; font-size: 14px; padding: 10px 12px; }
+.section-nav a:hover { background: #e6ebe1; border-radius: 5px; }
+section[id], footer[id] { scroll-margin-top: 16px; }
+.panels { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; border: 0; padding: 24px 0; align-items: start; }
+.panels section, .panels section + section {
+  min-width: 0;
+  background: #fff;
+  border: 1px solid #d5ddd3;
+  border-radius: 12px;
+  padding: clamp(16px, 2.2vw, 32px);
+}
+.panels h2 { font-size: clamp(27px, 2.6vw, 36px); }
+.panels .hint { margin: 9px 0 18px; line-height: 1.5; font-size: 15px; }
+.vote-ranking { list-style: none; padding: 0; margin: 22px 0; }
+.vote-ranking li + li { margin-top: 14px; }
+.vote-ranking li > div:first-child { display: flex; justify-content: space-between; gap: 12px; }
+.vote-ranking strong { overflow-wrap: anywhere; }
+.vote-ranking span { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.vote-track { height: 8px; margin-top: 6px; border-radius: 8px; background: #edf0ea; overflow: hidden; }
+.vote-track i { display: block; height: 100%; }
+.panels summary { padding: 12px 0; color: #12645b; font-weight: bold; }
+.result-detail { border-top: 1px solid #d5ddd3; }
+.result-detail table { min-width: 500px; }
+.result-detail tbody tr { border-top: 1px solid #e1e7df; }
+@media (max-width: 850px) {
+  .nav { flex-direction: row; align-items: center; flex-wrap: wrap; padding-block: 8px; gap: 4px 20px; }
+  .panels { grid-template-columns: minmax(0, 1fr); }
+  .participation { min-height: auto; }
+}
+@media (max-width: 560px) {
+  .nav { gap: 2px 8px; }
+  .brand { font-size: 32px; }
+  .nav nav a { font-size: 14px; padding: 12px 8px; }
+  .metrics { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .metrics div { grid-column: span 2; }
+  .metrics div:nth-child(-n+2) { grid-column: span 3; }
+  .metrics div:nth-child(n) { padding: 12px; }
+  .metrics strong { font-size: 27px; }
+  .section-nav { gap: 0; }
+  .section-nav a, .section-nav a:first-child { padding: 9px; }
+}
+
+.filter-options > summary, .count-detail > summary {
+  width: fit-content;
+  padding: 10px 0;
+  color: #12645b;
+  font-size: 16px;
+  font-weight: 600;
+}
+.filter-options .filters { margin-top: 6px; }
+.hero { align-items: start; }
+.participation { min-height: auto; }
+.count-detail { margin-bottom: 12px; }
+.count-detail .metrics { margin: 4px 0 16px; }
