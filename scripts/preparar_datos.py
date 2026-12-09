@@ -24,7 +24,17 @@ def load():
             # O nome sindical do CSV é incorrecto para a candidatura electoral.
             if row['candidatura'] == 'CIGA' and nome == 'CONFEDERACIÓN INTRASINDICAL GALEGA':
                 nome = 'Converxencia de Independentes de Galicia'
-            groups[key]['candidaturas'].append({'siglas': row['candidatura'], 'nome': nome, 'votos': number(row['votos'])})
+            candidato = {'siglas': row['candidatura'], 'nome': nome, 'votos': number(row['votos'])}
+            # O CSV trocou os votos de dúas candidaturas de 1987 respecto da copia dos datos do Ministerio.
+            correccions = {'PSDG-PSOE': (529, 255), 'PSG-EG': (255, 529)}
+            if row['tipo_eleccion'] == 'L' and row['data'] == '1987-06-10' and row['nivel'] == 'municipio' and row['candidatura'] in correccions:
+                anterior, corrixido = correccions[row['candidatura']]
+                if candidato['votos'] != anterior:
+                    raise ValueError(f'Os votos orixinais de {row["candidatura"]} cambiaron; revisar a corrección de 1987')
+                candidato['votos_orixinais'] = anterior
+                candidato['votos'] = corrixido
+                candidato['fonte_correccion'] = 'https://github.com/JaimeObregon/infoelectoral/blob/main/files/municipales/04198706_MUNI/06048706.DAT'
+            groups[key]['candidaturas'].append(candidato)
     return list(groups.values())
 
 def main():

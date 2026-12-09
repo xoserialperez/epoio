@@ -4,6 +4,12 @@ from scripts.preparar_datos import load
 class DatosTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls): cls.rows = load()
+    def test_correccion_votos_1987_conserva_orixe(self):
+        r = next(r for r in self.rows if r['tipo_eleccion']=='L' and r['data']=='1987-06-10' and r['nivel']=='municipio')
+        c = {x['siglas']: x for x in r['candidaturas']}
+        self.assertEqual((c['PSDG-PSOE']['votos'], c['PSDG-PSOE']['votos_orixinais']), (255, 529))
+        self.assertEqual((c['PSG-EG']['votos'], c['PSG-EG']['votos_orixinais']), (529, 255))
+        self.assertIn('06048706.DAT', c['PSG-EG']['fonte_correccion'])
     def test_municipais_2023(self):
         r = next(r for r in self.rows if r['tipo_eleccion']=='L' and r['data']=='2023-05-28' and r['nivel']=='municipio')
         self.assertEqual((r['censo'],r['votantes'],r['votos_validos']),(14030,9303,9186))

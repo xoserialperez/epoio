@@ -2,6 +2,9 @@ import { resolveParty } from './partidos.js';
 // Escrutinio definitivo publicado pola Xunta Electoral Central, BOE 244/2023, p. 136757.
 /** @type {Record<string, {total:number, fonte:string, verifiedAt:string, resultados:Record<string,number|null>}>} */
 export const eleccionsConcelleiros = {
+  // Reprodución dos ficheiros do Ministerio: a descarga directa non estaba dispoñible.
+  '1979-04-03': { total:17, fonte:'https://github.com/JaimeObregon/infoelectoral/blob/main/files/municipales/04197904_MUNI/06047904.DAT', verifiedAt:'2026-12-09', resultados:{ucd:6,electores1979a:4,bnpg:3,psoe:2,cd:2,electores1979b:0} },
+  '1983-05-08': { total:17, fonte:'https://github.com/JaimeObregon/infoelectoral/blob/main/files/municipales/04198305_MUNI/06048305.DAT', verifiedAt:'2026-12-09', resultados:{indep1:6,ap1983:4,ciga:3,psoe:3,bng:1,indep3:0,indep4:0,pg:0,indep5:0,indep2:0,cds:0} },
   // Hai discrepancia sobre un dos 17 escanos; descoñecido non é cero.
   '1987-06-10': { total:17, fonte:'https://www.boe.es/boe/dias/1987/12/02/pdfs/A35746-35750.pdf#page=3', verifiedAt:'2026-12-09', resultados:{ap:7,indep1987:7,cds:1,bng:1,png:0,psoe:null,psgeg:null} },
   '1991-05-26': { total:17, fonte:'https://www.boe.es/boe/dias/1991/07/20/pdfs/C00001-01052.pdf#page=757', verifiedAt:'2026-12-09', resultados:{pp:8,cng:4,psoe:2,bng:2,cds:1,vpu:0,psgeg:0,eu:0} },
