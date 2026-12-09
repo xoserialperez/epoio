@@ -82,3 +82,16 @@ section[id], footer[id] { scroll-margin-top: 16px; }
   .section-nav { gap: 0; }
   .section-nav a, .section-nav a:first-child { padding: 9px; }
 }
+
+.filter-options > summary, .count-detail > summary {
+  width: fit-content;
+  padding: 10px 0;
+  color: #12645b;
+  font-size: 16px;
+  font-weight: 600;
+}
+.filter-options .filters { margin-top: 6px; }
+.hero { align-items: start; }
+.participation { min-height: auto; }
+.count-detail { margin-bottom: 12px; }
+.count-detail .metrics { margin: 4px 0 16px; }

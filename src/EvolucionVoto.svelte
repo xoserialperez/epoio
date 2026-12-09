@@ -28,7 +28,7 @@
 <section class="vote-evolution" aria-labelledby="vote-title">
   <h2 id="vote-title">Evolución do voto</h2>
   <p class="hint">{label} · Cada punto corresponde a unha convocatoria do tipo de elección seleccionado.</p>
-  {#if isMunicipal && !isSection && history.some(r => r.data === "1987-06-10")}<p class="notice" role="status">En 1987 hai discrepancias nas fontes sobre os votos de PSOE e PSG-EG e a atribución dun concelleiro; os escanos controvertidos non se representan.</p>{/if}
+  {#if isMunicipal && !isSection && history.some(r => r.data === "1987-06-10")}<p class="notice" role="status">En 1987 os votos de PSOE e PSG-EG corrixíronse segundo unha copia dos ficheiros do Ministerio. O BOE discrepa na atribución dun concelleiro; os escanos controvertidos non se representan.</p>{/if}
   <div class="controls"><label>Indicador <select bind:value={mode}><option value="percent">Porcentaxe de votos válidos</option><option value="votes">Número de votos</option>{#if isMunicipal && !isSection}<option value="seats">Concelleiros</option>{/if}</select></label></div>
   <fieldset><legend>Candidaturas</legend><div class="candidate-options">{#each choices as [k,c]}<label><input type="checkbox" value={k} bind:group={selected} /> {nomeGrupo(c)}</label>{/each}</div></fieldset>
   {#if history.length && series.length}
