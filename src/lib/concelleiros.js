@@ -2,6 +2,9 @@ import { resolveParty } from './partidos.js';
 // Escrutinio definitivo publicado pola Xunta Electoral Central, BOE 244/2023, p. 136757.
 /** @type {Record<string, {total:number, fonte:string, verifiedAt:string, resultados:Record<string,number>}>} */
 export const eleccionsConcelleiros = {
+  '1991-05-26': { total:17, fonte:'https://www.boe.es/boe/dias/1991/07/20/pdfs/C00001-01052.pdf#page=757', verifiedAt:'2026-12-09', resultados:{pp:8,cng:4,psoe:2,bng:2,cds:1,vpu:0,psgeg:0,eu:0} },
+  '1995-05-28': { total:17, fonte:'https://www.boe.es/boe/dias/1995/07/21/pdfs/C00001-01166.pdf#page=832', verifiedAt:'2026-12-09', resultados:{pp:8,bng:6,psoe:3} },
+  '1999-06-13': { total:17, fonte:'https://www.boe.es/boe/dias/1999/07/27/pdfs/C00001-01182.pdf#page=849', verifiedAt:'2026-12-09', resultados:{bng:9,pp:5,psoe:2,avpoio:1,dg:0} },
   '2003-05-25': { total:17, fonte:'https://www.boe.es/boe/dias/2003/07/03/pdfs/C00001-00700.pdf#page=509', verifiedAt:'2026-12-08', resultados:{pp:5,psoe:2,bng:9,cds:1} },
   '2007-05-27': { total:17, fonte:'https://www.boe.es/boe/dias/2007/07/07/pdfs/C00001-00624.pdf#page=442', verifiedAt:'2026-12-08', resultados:{pp:7,psoe:3,bng:7,idep:0} },
   '2011-05-22': { total:17, fonte:'https://www.boe.es/boe/dias/2011/07/27/pdfs/BOE-A-2011-12958.pdf#page=627', verifiedAt:'2026-12-08', resultados:{pp:7,psoe:2,bng:8} },
