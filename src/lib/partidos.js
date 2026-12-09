@@ -4,6 +4,8 @@ const catalogo = [
   { id:'ap', nome:'AP', grupo:'AP / PP', cor:'#326ca2', alias:['AP'] },
   { id:'bng', nome:'BNG', grupo:'BNG', cor:'#287b90', alias:['BNG','B.N.G.'] },
   { id:'psoe', nome:'PSdeG-PSOE', grupo:'PSOE / PSdeG', cor:'#b13442', alias:['PSOE','P.S.O.E.','PSDEG-PSOE','P_SDE_G_PSOE','PS G/PSOE','PSG-PSOE','PSDG-PSOE'] },
+  { id:'indep1987', nome:'IP.', grupo:null, cor:'#6f6354', alias:['IP.'] },
+  { id:'png', nome:'PNG', grupo:null, cor:'#61784b', alias:['PNG'] },
   { id:'avpoio', nome:'AVPOIO', grupo:null, cor:'#8a6743', alias:['AVPOIO'] },
   { id:'cng', nome:'CNG', grupo:null, cor:'#347c77', alias:['CNG'] },
   { id:'vpu', nome:'VPU', grupo:null, cor:'#6f6354', alias:['VPU'] },

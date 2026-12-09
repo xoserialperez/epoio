@@ -1,7 +1,9 @@
 import { resolveParty } from './partidos.js';
 // Escrutinio definitivo publicado pola Xunta Electoral Central, BOE 244/2023, p. 136757.
-/** @type {Record<string, {total:number, fonte:string, verifiedAt:string, resultados:Record<string,number>}>} */
+/** @type {Record<string, {total:number, fonte:string, verifiedAt:string, resultados:Record<string,number|null>}>} */
 export const eleccionsConcelleiros = {
+  // Hai discrepancia sobre un dos 17 escanos; descoñecido non é cero.
+  '1987-06-10': { total:17, fonte:'https://www.boe.es/boe/dias/1987/12/02/pdfs/A35746-35750.pdf#page=3', verifiedAt:'2026-12-09', resultados:{ap:7,indep1987:7,cds:1,bng:1,png:0,psoe:null,psgeg:null} },
   '1991-05-26': { total:17, fonte:'https://www.boe.es/boe/dias/1991/07/20/pdfs/C00001-01052.pdf#page=757', verifiedAt:'2026-12-09', resultados:{pp:8,cng:4,psoe:2,bng:2,cds:1,vpu:0,psgeg:0,eu:0} },
   '1995-05-28': { total:17, fonte:'https://www.boe.es/boe/dias/1995/07/21/pdfs/C00001-01166.pdf#page=832', verifiedAt:'2026-12-09', resultados:{pp:8,bng:6,psoe:3} },
   '1999-06-13': { total:17, fonte:'https://www.boe.es/boe/dias/1999/07/27/pdfs/C00001-01182.pdf#page=849', verifiedAt:'2026-12-09', resultados:{bng:9,pp:5,psoe:2,avpoio:1,dg:0} },
