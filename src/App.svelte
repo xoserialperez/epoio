@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { tick } from 'svelte';
+  import Cronoloxia from './Cronoloxia.svelte';
   import EtiquetaPartido from "./EtiquetaPartido.svelte";
   import raw from './datos.json';
   import { resolveParty, corPartido } from './lib/partidos.js';
@@ -15,13 +17,31 @@
   const data = raw as Result[];
   const types: Record<string,string> = {L:'Municipais',G:'Xerais ao Congreso',A:'Autonómicas',E:'Europeas'};
 
+  const elections = [...new Map(data
+    .filter(r => Object.hasOwn(types, r.tipo_eleccion) && ambitoConsultable(r))
+    .map(r => [r.tipo_eleccion + ':' + r.data, { type: r.tipo_eleccion, date: r.data }])).values()]
+    .sort((a, b) => b.date.localeCompare(a.date) || a.type.localeCompare(b.type));
   const params = new URLSearchParams(location.search);
   const view = params.get('vista') === 'voto' ? 'voto' : 'inicio';
-  let evolutionType = types[params.get('tipo') || ''] ? params.get('tipo')! : 'L';
+  const requestedType = params.get('tipo') || '';
+  const requestedDate = params.get('data') || '';
+  const hasRequestedType = Object.hasOwn(types, requestedType);
+  let evolutionType = hasRequestedType ? requestedType : 'L';
   let evolutionTerritory = 'municipio';
-  let type = types[params.get('tipo') || ''] ? params.get('tipo')! : 'L';
-  let date = params.get('data') || '2023-05-28';
+  const defaultType = requestedDate || view === 'voto' ? 'L' : elections[0]?.type ?? 'L';
+  let type = hasRequestedType ? requestedType : defaultType;
+  const initialElections = elections.filter(election => election.type === type);
+  let date = (initialElections.find(election => election.date === requestedDate) ?? initialElections[0])?.date ?? '';
   let territory = params.get('territorio') || 'municipio';
+  let electionHeading: HTMLHeadingElement;
+
+  async function selectElection(election: { type: string; date: string }) {
+    type = election.type;
+    date = election.date;
+    await tick();
+    electionHeading.focus({ preventScroll: true });
+    electionHeading.scrollIntoView({ block: 'start' });
+  }
   const num = (n:number|string|null|undefined) => n == null ? 'Sen dato' : new Intl.NumberFormat('gl-ES').format(Number(n));
   const pct = (n:number|null|undefined) => n == null || !Number.isFinite(n) ? 'Sen dato' : new Intl.NumberFormat('gl-ES',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n) + ' %';
   const signed = (n:number, decimals=0) => (n > 0 ? '+' : '') + new Intl.NumberFormat('gl-ES',{minimumFractionDigits:decimals,maximumFractionDigits:decimals}).format(n);
@@ -29,8 +49,7 @@
   const id = (r:Result) => r.nivel === 'municipio' ? 'municipio' : `${r.nivel}:${r.distrito}:${r.seccion}:${r.mesa}`;
   const label = (r:Result) => nomeTerritorio(r, locais, data);
   const readableDate = (d:string) => new Date(d+'T12:00:00').toLocaleDateString('gl-ES',{day:'numeric',month:'long',year:'numeric'});
-  $: dates = [...new Set(data.filter(r=>r.tipo_eleccion===type).map(r=>r.data))].sort().reverse();
-  $: if (!dates.includes(date)) date = dates[0];
+  $: dates = elections.filter(election => election.type === type).map(election => election.date);
   $: available = data.filter(r=>r.tipo_eleccion===type && r.data===date && ambitoConsultable(r)).sort((a,b)=>id(a).localeCompare(id(b)));
   $: if (available.length && !available.some(r=>id(r)===territory)) territory=resolverAmbito(territory,available);
   $: current = available.find(r=>id(r)===territory) || available[0];
@@ -62,7 +81,7 @@
   <div class="nav">
     <a class="brand" href="?vista=inicio" aria-label="ePoio, inicio"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>epoio</a>
     <nav aria-label="Navegación principal">
-      <a href="?vista=inicio" aria-current={view === 'inicio' ? 'page' : undefined}>Visión xeral</a>
+      <a href="?vista=inicio" aria-current={view === 'inicio' ? 'page' : undefined}>Cronoloxía</a>
       <a href="?vista=voto" aria-current={view === 'voto' ? 'page' : undefined}>Evolución do voto</a>
     </nav>
   </div>
@@ -74,13 +93,27 @@
 <p class="hint">A dispoñibilidade das seccións depende das convocatorias incluídas nos datos.</p></main>
 {:else}
 <main id="contido" tabindex="-1">
-  <div class="hero" id="inicio"><div class="intro"><h1>Eleccións {types[type].toLowerCase()}</h1><p class="subtitle">{current ? readableDate(current.data) : ''} <span>·</span> <em>{current && current.nivel !== 'municipio' ? label(current) : 'Concello de Poio'}</em></p>
+  <div id="inicio">
+    <h1>Eleccións en Poio</h1>
+    <Cronoloxia {elections} {types} {type} {date} on:select={event => selectElection(event.detail)} />
+  </div>
+  <div class="hero election-overview">
+  <div class="intro">
+  <h2 id="convocatoria" tabindex="-1" bind:this={electionHeading}>Eleccións {types[type].toLowerCase()}</h2>
+  <p class="subtitle">{current ? readableDate(current.data) : ''} <span>·</span> <em>{current && current.nivel !== 'municipio' ? label(current) : 'Concello de Poio'}</em></p>
   {#if type==='L' && date==='1987-06-10'}<p class="notice" role="status">En 1987 os votos de PSOE e PSG-EG corrixíronse segundo unha copia dos ficheiros do Ministerio. O BOE discrepa na atribución dun concelleiro; consulta as fontes.</p>{/if}
   {#if current && current.fonte.toLowerCase().includes('provisional')}<p class="notice">Resultados provisionais do escrutinio da noite electoral; non inclúen o voto exterior (CERA). O detalle por sección e mesa está pendente de validación.</p>{/if}
-  <details class="filter-options">
-    <summary>Cambiar elección ou territorio</summary>
-    <div class="filters"><label><span>TIPO DE ELECCIÓN</span><select bind:value={type}>{#each Object.entries(types) as [key,value]}<option value={key}>{value}</option>{/each}</select></label><label><span>CONVOCATORIA</span><select bind:value={date}>{#each dates as d}<option value={d}>{readableDate(d)}</option>{/each}</select></label><label><span>ÁMBITO TERRITORIAL</span><select bind:value={territory}>{#each available as r}<option value={id(r)}>{label(r)}</option>{/each}</select></label></div>
-  </details></div>
+  {#if available.length}
+    <div class="compare-controls territory-control">
+      <label>
+        <span>ÁMBITO TERRITORIAL</span>
+        <select bind:value={territory}>
+          {#each available as r}<option value={id(r)}>{label(r)}</option>{/each}
+        </select>
+      </label>
+    </div>
+  {/if}
+  </div>
   <aside class="participation"><p>PARTICIPACIÓN</p><strong>{pct(participation)}</strong>{#if difference !== null}<b>{difference>=0 ? '+' : ''}{new Intl.NumberFormat('gl-ES',{minimumFractionDigits:2,maximumFractionDigits:2}).format(difference)} puntos</b><span>respecto de {previousDate?.slice(0,4)}</span>{:else}<span>Sen comparación dispoñible</span>{/if}</aside></div>
   {#if current}
 
@@ -125,3 +158,24 @@
   <footer id="fontes"><div><a class="footer-brand" href="#inicio">epoio</a><p>Fonte dos datos / <a href={current.url_fonte}>{current.fonte}</a></p></div><p>{types[type]} {date.slice(0,4)} &nbsp; / &nbsp; {label(current)}</p><p class="method">A porcentaxe calcúlase sobre votos válidos, incluídos os brancos. A participación é votantes dividido entre censo. A cobertura territorial varía segundo a convocatoria; os datos ausentes non son ceros. O histórico é parcial e as condicións de reutilización das fontes deben revisarse antes da publicación.</p></footer>{/if}
 </main>
 {/if}
+
+<style>
+  .election-overview {
+    border-top: 1px solid #cbd4c8;
+    padding-top: 24px;
+  }
+
+  #convocatoria {
+    font-size: clamp(32px, 4vw, 52px);
+    scroll-margin-top: 20px;
+  }
+
+  .election-overview .subtitle {
+    margin: 12px 0 16px;
+  }
+
+  .territory-control {
+    max-width: 400px;
+    margin: 0;
+  }
+</style>
