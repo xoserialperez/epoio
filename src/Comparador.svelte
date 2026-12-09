@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { resolveParty, corPartido } from './lib/partidos.js';
+  import EtiquetaPartido from "./EtiquetaPartido.svelte";
   import { compareCandidates, percentage, delta } from './lib/comparador.js';
   import locais from './locais.json';
   import { nomeTerritorio } from './lib/nomes-territorio.js';
@@ -58,7 +58,7 @@
     {#if mode==='convocatorias' && left.nivel!=='municipio'}<p class="notice">Os límites dunha sección poden cambiar entre convocatorias. A continuidade xeográfica non está verificada.</p>{/if}
     <p class="notice">A diferenza é B menos A, en puntos porcentuais. Un guión indica que falta o dato ou non hai unha correspondencia exacta de candidatura; non se interpreta como cero.</p>
     <div class="table-wrap"><table class="compare-table"><thead><tr><th scope="col">Candidatura</th><th scope="col">A · Votos</th><th scope="col">A · % válidos</th><th scope="col">B · Votos</th><th scope="col">B · % válidos</th><th scope="col">Diferenza</th></tr></thead><tbody>
-      {#each rows as row}<tr><th scope="row"><span class="party-mark" style={`background:${corPartido(row)}`} aria-hidden="true"></span><span>{resolveParty(row).nome}</span><small>{row.siglas} · {row.nome}</small></th><td>{number(row.left?.votos)}</td><td>{pct(percentage(row.left?.votos,left.votos_validos))}</td><td>{number(row.right?.votos)}</td><td>{pct(percentage(row.right?.votos,right.votos_validos))}</td><td>{points(delta(percentage(row.left?.votos,left.votos_validos),percentage(row.right?.votos,right.votos_validos)))}</td></tr>{/each}
+      {#each rows as row}<tr><th scope="row"><EtiquetaPartido candidatura={row} /><small>{row.siglas} · {row.nome}</small></th><td>{number(row.left?.votos)}</td><td>{pct(percentage(row.left?.votos,left.votos_validos))}</td><td>{number(row.right?.votos)}</td><td>{pct(percentage(row.right?.votos,right.votos_validos))}</td><td>{points(delta(percentage(row.left?.votos,left.votos_validos),percentage(row.right?.votos,right.votos_validos)))}</td></tr>{/each}
     </tbody></table></div>
     <p class="comparison-participation">Participación: A {pct(percentage(left.votantes,left.censo))} · B {pct(percentage(right.votantes,right.censo))} · Diferenza {points(delta(percentage(left.votantes,left.censo),percentage(right.votantes,right.censo)))}</p>
   {:else}<p>Non hai territorios comparables dispoñibles para esta selección.</p>{/if}

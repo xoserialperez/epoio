@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EtiquetaPartido from "./EtiquetaPartido.svelte";
   import { corPartido } from './lib/partidos.js';
   import { concelleiros } from './lib/concelleiros.js';
   import { grupo, nomeGrupo, votosGrupo } from './lib/series-voto.js';
@@ -30,7 +31,7 @@
   <p class="hint">{label} · Cada punto corresponde a unha convocatoria do tipo de elección seleccionado.</p>
   {#if isMunicipal && !isSection && history.some(r => r.data === "1987-06-10")}<p class="notice" role="status">En 1987 os votos de PSOE e PSG-EG corrixíronse segundo unha copia dos ficheiros do Ministerio. O BOE discrepa na atribución dun concelleiro; os escanos controvertidos non se representan.</p>{/if}
   <div class="controls"><label>Indicador <select bind:value={mode}><option value="percent">Porcentaxe de votos válidos</option><option value="votes">Número de votos</option>{#if isMunicipal && !isSection}<option value="seats">Concelleiros</option>{/if}</select></label></div>
-  <fieldset><legend>Candidaturas</legend><div class="candidate-options">{#each choices as [k,c]}<label><input type="checkbox" value={k} bind:group={selected} /> {nomeGrupo(c)}</label>{/each}</div></fieldset>
+  <fieldset><legend>Candidaturas</legend><div class="candidate-options">{#each choices as [k,c]}<label><input type="checkbox" value={k} bind:group={selected} /> <EtiquetaPartido candidatura={c} texto={nomeGrupo(c)} /></label>{/each}</div></fieldset>
   {#if history.length && series.length}
     <svg viewBox="0 0 600 230" role="img" aria-label="Evolución do voto por candidatura. Os valores están na táboa seguinte.">
       <line x1="55" y1="40" x2="565" y2="40"/><line x1="55" y1="190" x2="565" y2="190"/>
@@ -45,7 +46,7 @@
       {/each}
       {#each history as r,i}{#if history.length < 9 || i % Math.ceil(history.length / 8) === 0 || i === history.length-1}<text x={x(i,history.length)} y="212" text-anchor="middle">{r.data.slice(0,4)}</text>{/if}{/each}
     </svg>
-    <div class="legend">{#each series as s}<span><i style={`background:${s.color}`}></i>{nomeGrupo(s.c)}</span>{/each}</div>
+    <div class="legend">{#each series as s}<EtiquetaPartido candidatura={s.c} texto={nomeGrupo(s.c)} />{/each}</div>
     <div class="table-wrap"><table><thead><tr><th>Convocatoria</th>{#each series as s}<th title={s.c.nome}>{nomeGrupo(s.c)}</th>{/each}</tr></thead><tbody>{#each history as r,i}<tr><th scope="row">{r.data}</th>{#each series as s}<td>{s.values[i] === null ? '—' : mode === 'percent' ? fmt(s.values[i]) : new Intl.NumberFormat('gl-ES').format(s.values[i] ?? 0)}</td>{/each}</tr>{/each}</tbody></table></div>
   {:else}<p>Non hai datos ou candidaturas seleccionadas para amosar.</p>{/if}
   <p class="hint">— indica datos non dispoñibles ou candidatura non identificada nesa convocatoria; non se interpreta como cero. As series AP / PP, BNG e PSOE / PSdeG agrupan as candidaturas históricas identificadas, as coalicións non verificadas mantéñense separadas. Se coinciden dúas candidaturas do mesmo grupo nunha convocatoria, non se suman e amósase unha ausencia. As demais mantéñense separadas por siglas e denominación.</p>
@@ -53,5 +54,5 @@
 </section>
 <style>
   .vote-evolution { margin: 2rem 0; padding: 1.5rem; background: white; border: 1px solid #e4e7e5; border-radius: 12px; }
-  .controls { margin: 1rem 0; } fieldset { border: 1px solid #e4e7e5; margin: 1rem 0; } .candidate-options { display:flex; flex-wrap:wrap; gap:.5rem 1rem; max-height:9rem; overflow:auto; } .candidate-options label { font-size:.85rem; } svg { width:100%; max-height:300px; } svg line:not(.series-line) { stroke:#dce1df; } .series-line { stroke-width:2.5; } svg text { font-size:11px; fill:#52605b; } .legend { display:flex; flex-wrap:wrap; gap:1rem; margin:.5rem 0 1rem; } .legend i { display:inline-block; width:.7rem; height:.7rem; border-radius:50%; margin-right:.35rem; }
+  .controls { margin: 1rem 0; } fieldset { border: 1px solid #e4e7e5; margin: 1rem 0; } .candidate-options { display:flex; flex-wrap:wrap; gap:.5rem 1rem; max-height:9rem; overflow:auto; } .candidate-options label { font-size:.85rem; } svg { width:100%; max-height:300px; } svg line:not(.series-line) { stroke:#dce1df; } .series-line { stroke-width:2.5; } svg text { font-size:11px; fill:#52605b; } .legend { display:flex; flex-wrap:wrap; gap:1rem; margin:.5rem 0 1rem; }
 </style>
