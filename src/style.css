@@ -93,3 +93,4 @@ section[id], footer[id] { scroll-margin-top: 16px; }
 .participation { min-height: auto; }
 .count-detail { margin-bottom: 12px; }
 .count-detail .metrics { margin: 4px 0 16px; }
+.map-legend{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;padding:0;list-style:none}.map-legend li{display:flex;align-items:center;gap:8px;padding:7px 10px;background:#fff;border:1px solid #d5ddd3;border-radius:6px;color:#29413d;font-size:13px}.map-legend strong{font-variant-numeric:tabular-nums;margin-left:4px}.map-swatch{width:13px;height:13px;border:1px solid #68736f;border-radius:3px;flex:none}
