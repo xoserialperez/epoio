@@ -8,6 +8,21 @@ O histórico é parcial. Os códigos territoriais consérvanse como texto orixin
 
 O esquema visual inicial é orientativo; os valores que se amosan proceden dos CSV. O importador conserva candidaturas coas mesmas siglas e denominación distinta. Os datos da fonte non se modificaron nin contrastaron individualmente con publicacións oficiais nesta entrega.
 
+## Cobertura xeográfica do mapa electoral
+
+O mapa usa como xeometría de referencia o seccionado de 2023 do INE, simplificado para a visualización. Para avaliar a súa continuidade comparáronse os GeoPackages anuais de 2015–2025 publicados no repositorio [`ineAtlas.data`](https://github.com/pablogguz/ineAtlas.data/tree/main/data/geometries), filtrando os 11 CUSEC de Poio e conservando o CRS ETRS89 / UTM 30N (EPSG:25830). A comparación fíxose por código CUSEC con `ST_Equals`, área da diferenza simétrica e distancia de Hausdorff. O INE tamén publica cartografía anual e conserva capas históricas no seu [servizo de datos xeográficos](https://www.ine.es/dyngs/DAB/es/index.htm?cid=1389).
+
+| Ano comparado coa xeometría de 2023 | Seccións topoloxicamente iguais de 11 | Diferenza de superficie agregada | Tratamento no mapa |
+|---|---:|---:|---|
+| 2015–2018 | 2 | 0,924 km² | Non se colorean |
+| 2019–2020 | 2–3 | 0,318 km² | Non se colorean |
+| 2021–2023 | 11 | 0 m² | Xeometría de 2023 aplicable |
+| 2024–2025 | 7 | como máximo 0,01 m²; distancia de Hausdorff 0 | Consideradas equivalentes á escala do mapa; quedan diferenzas de representación nos polígonos restantes |
+
+O histórico electoral do proxecto tamén pasa de 9 seccións en 1991–2009 a 11 en 2011. Así que non é correcto atribuír os polígonos de 2023 aos últimos 30 anos completos, nin deducir a igualdade dos límites só porque coincidan os códigos. A vista deixa sen colorear as convocatorias anteriores a 2021 e a de 2026: a xeometría oficial de 2026 aínda non se contrastou. O mapa mostra en todos os casos a data de referencia dos límites e conserva a consulta textual dos resultados.
+
+Os GeoPackages usados para esta comprobación identifícanse como xeometrías anuais de sección censal e derivan da cartografía do INE. A comprobación é xeográfica; non valida os votos nin a correspondencia entre candidaturas. Última revisión: 9 de decembro de 2026.
+
 ## Comparador
 
 As candidaturas só se emparellan cando coinciden exactamente siglas e denominación e a identidade é única en ambas as seleccións. Os cambios de nome e coalición non se interpretan automaticamente; unha candidatura sen correspondencia non se converte en cero. A diferenza porcentual é o valor de B menos o de A, en puntos porcentuais. En comparacións históricas só se ofrecen códigos territoriais presentes nas dúas datas; esa coincidencia de código non certifica que os límites xeográficos sexan iguais.

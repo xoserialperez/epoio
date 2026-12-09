@@ -12,6 +12,7 @@
   import Comparador from './Comparador.svelte';
   import Seccions from './Seccions.svelte';
   import EvolucionVoto from './EvolucionVoto.svelte';
+  import MapaElectoral from './MapaElectoral.svelte';
   type Candidate = {siglas:string; nome:string; votos:number; votos_orixinais?:number; fonte_correccion?:string};
   type Result = {tipo_eleccion:string; data:string; nivel:string; distrito:string; seccion:string; mesa:string; censo:number|null; votantes:number|null; votos_validos:number|null; votos_brancos:number|null; votos_nulos:number|null; fonte:string; url_fonte:string; candidaturas:Candidate[]};
   const data = raw as Result[];
@@ -22,7 +23,7 @@
     .map(r => [r.tipo_eleccion + ':' + r.data, { type: r.tipo_eleccion, date: r.data }])).values()]
     .sort((a, b) => b.date.localeCompare(a.date) || a.type.localeCompare(b.type));
   const params = new URLSearchParams(location.search);
-  const view = params.get('vista') === 'voto' ? 'voto' : 'inicio';
+  const view = params.get('vista') || 'inicio';
   const requestedType = params.get('tipo') || '';
   const requestedDate = params.get('data') || '';
   const hasRequestedType = Object.hasOwn(types, requestedType);
@@ -82,6 +83,7 @@
     <a class="brand" href="?vista=inicio" aria-label="ePoio, inicio"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>epoio</a>
     <nav aria-label="Navegación principal">
       <a href="?vista=inicio" aria-current={view === 'inicio' ? 'page' : undefined}>Cronoloxía</a>
+      <a href="?vista=mapa&amp;tipo=G&amp;data=2026-11-29" aria-current={view === 'mapa' ? 'page' : undefined}>Mapa electoral</a>
       <a href="?vista=voto" aria-current={view === 'voto' ? 'page' : undefined}>Evolución do voto</a>
     </nav>
   </div>
@@ -91,6 +93,8 @@
 <div class="compare-controls"><label><span>TIPO DE ELECCIÓN</span><select bind:value={evolutionType}>{#each Object.entries(types) as [key,value]}<option value={key}>{value}</option>{/each}</select></label><label><span>ÁMBITO TERRITORIAL</span><select bind:value={evolutionTerritory}>{#each evolutionOptions as r}<option value={id(r)}>{label(r)}</option>{/each}</select></label></div>
 {#if evolutionCurrent}<EvolucionVoto history={voteHistory} isMunicipal={evolutionType === 'L'} isSection={evolutionTerritory !== 'municipio'} label={`${types[evolutionType]} · ${label(evolutionCurrent)}`} />{/if}
 <p class="hint">A dispoñibilidade das seccións depende das convocatorias incluídas nos datos.</p></main>
+{:else if view === 'mapa'}
+<MapaElectoral {data} initialType={params.get('tipo') || 'G'} initialDate={params.get('data') || '2026-11-29'} initialTerritory={params.get('territorio') || 'municipio'} />
 {:else}
 <main id="contido" tabindex="-1">
   <div id="inicio">

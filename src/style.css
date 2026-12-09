@@ -94,3 +94,21 @@ section[id], footer[id] { scroll-margin-top: 16px; }
 .count-detail { margin-bottom: 12px; }
 .count-detail .metrics { margin: 4px 0 16px; }
 .map-legend{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;padding:0;list-style:none}.map-legend li{display:flex;align-items:center;gap:8px;padding:7px 10px;background:#fff;border:1px solid #d5ddd3;border-radius:6px;color:#29413d;font-size:13px}.map-legend strong{font-variant-numeric:tabular-nums;margin-left:4px}.map-swatch{width:13px;height:13px;border:1px solid #68736f;border-radius:3px;flex:none}
+
+.map-page{max-width:1500px}
+.map-page-controls,.map-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:22px 0}
+.map-page-controls label,.map-controls label{display:flex;flex-direction:column;gap:6px;padding:12px 14px;background:#fff;border:1px solid #cbd4c8;border-radius:8px}
+.map-page-controls label span,.map-controls label span{font:12px monospace;color:#58706d}
+.map-page-controls select,.map-controls select{min-height:34px;border:0;background:transparent;color:#142d2d;font-size:16px;font-weight:600}
+.map-controls{grid-template-columns:minmax(220px,1fr) 2fr;align-items:center}
+.map-modes{display:flex;flex-wrap:wrap;gap:7px}
+.map-modes button{padding:9px 12px;border:1px solid #cbd4c8;border-radius:999px;background:#fff;color:#29413d;font-size:13px;cursor:pointer}
+.map-modes button.active{border-color:#12645b;background:#12645b;color:#fff}
+.map-result{max-width:760px;margin:18px 0;padding:16px 18px;background:#fff;border:1px solid #d5ddd3;border-radius:10px}
+.map-result ul{list-style:none;padding:0;margin:10px 0 0}
+.map-result li{display:flex;justify-content:space-between;gap:18px;padding:8px 0;border-top:1px solid #e1e7df;font-size:14px}
+.map-result li b{font-variant-numeric:tabular-nums;text-align:right}
+.map-source-note{max-width:1000px;color:#58706d;font-size:13px;line-height:1.55}
+.map-unavailable{padding:24px;background:#fff;border:1px solid #d5ddd3;border-radius:10px}
+.map-unavailable h2{font-size:26px}
+@media(max-width:700px){.map-controls{grid-template-columns:1fr}.map-result li{font-size:13px}.map-result li b{max-width:54%}}
