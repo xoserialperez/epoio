@@ -5,7 +5,7 @@ test('O resultado oficial de 2023 suma a corporación, preservando cero e ausenc
  const e=eleccionsConcelleiros['2023-05-28'];
  assert.equal(Object.values(e.resultados).reduce((a,b)=>a+b,0),e.total);
  assert.equal(concelleiros('2023-05-28',{siglas:'MXP',nome:'Movemento X Poio'}),0);
- assert.equal(concelleiros('1999-06-13',{siglas:'BNG',nome:'BNG'}),null);
+ assert.equal(concelleiros('1987-06-10',{siglas:'BNG',nome:'BNG'}),null);
 });
 test('Variación require ambos datos',()=>{
  assert.equal(variacionEscanos(3,5),-2);assert.equal(variacionEscanos(5,3),2);assert.equal(variacionEscanos(3,3),0);assert.equal(variacionEscanos(0,null),null);
@@ -14,3 +14,5 @@ test('Variación require ambos datos',()=>{
 test('As actas oficiais incorporadas suman o total de cada corporación',()=>{ for(const e of Object.values(eleccionsConcelleiros)) assert.equal(Object.values(e.resultados).reduce((a,b)=>a+b,0),e.total); assert.equal(concelleiros('2007-05-27',{siglas:'I DE P',nome:'INDEPENDIENTES DE POIO'}),0); assert.equal(concelleiros('2003-05-25',{siglas:'CDS',nome:'CENTRO DEMOCRATICO SOCIAL'}),1); });
 
 test('O resultado da coalición de 2015 non se atribúe ao BNG en solitario',()=>{ const coalicion={siglas:'BNG',nome:'BLOQUE NACIONALISTA GALEGO-ASEMBLEAS ABERTAS'}; assert.equal(concelleiros('2015-05-24',coalicion),7); assert.equal(concelleiros('2015-05-24',{siglas:'BNG',nome:'BLOQUE NACIONALISTA GALEGO'}),null); assert.equal(concelleiros('2019-05-26',{siglas:'aPOIO',nome:'AVANTE POIO-MAREAS LOCAIS'}),1); });
+
+test('As formacións de 1991 e as formacións locais semellantes son independentes',()=>{ assert.equal(concelleiros('1991-05-26',{siglas:'CNG',nome:'CONVERXENCIA NACIONALISTA GALEGA'}),4); assert.equal(concelleiros('1991-05-26',{siglas:'BNG',nome:'BLOQUE NACIONALISTA GALEGO'}),2); assert.equal(concelleiros('1999-06-13',{siglas:'AVPOIO',nome:'ALTERNATIVA VECIÑAL DE POIO'}),1); assert.equal(concelleiros('1999-06-13',{siglas:'aPOIO',nome:'AVANTE POIO-MAREAS LOCAIS'}),null); });
