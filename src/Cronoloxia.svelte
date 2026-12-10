@@ -10,6 +10,7 @@
 
   const dispatch = createEventDispatcher<{ select: Election }>();
   const decadeOf = (value: string) => Math.floor(Number(value.slice(0, 4)) / 10) * 10;
+  const decadeLabel = (value: number) => `${value === 1970 ? 1977 : value}–${value + 9}`;
   const formatter = new Intl.DateTimeFormat('gl-ES', { day: 'numeric', month: 'short', year: 'numeric' });
   let decade = decadeOf(date);
 
@@ -26,13 +27,13 @@
     <div class="decades" role="group" aria-label="Década da cronoloxía">
       {#each decades as option (option)}
         <button type="button" aria-pressed={option === decade} aria-controls="convocatorias"
-          aria-label={`Década de ${option}`} on:click={() => decade = option}>
-          {option}–{option + 9}
+          aria-label={`Período ${decadeLabel(option)}`} on:click={() => decade = option}>
+          {decadeLabel(option)}
         </button>
       {/each}
     </div>
 
-    <ol id="convocatorias" aria-label={`Convocatorias da década de ${decade}`}>
+    <ol id="convocatorias" aria-label={`Convocatorias do período ${decadeLabel(decade)}`}>
       {#each visible as election (election.type + ':' + election.date)}
         <li>
           <button type="button" class="election" data-type={election.type}
