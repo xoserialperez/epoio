@@ -2,7 +2,7 @@
 const catalogo = [
   { id:'pp', nome:'PP', grupo:'AP / PP', cor:'#326ca2', alias:['PP','P.P.','PP_PARTIDO_POPULAR'] },
   { id:'ap', nome:'AP', grupo:'AP / PP', cor:'#326ca2', alias:['AP'] },
-  { id:'bng', nome:'BNG', grupo:'BNG', cor:'#287b90', alias:['BNG','B.N.G.'] },
+  { id:'bng', nome:'BNG', grupo:'BNG', cor:'#287b90', alias:['BNG','B.N.G.','BLOQUE NACIONALISTA GALEGO','BNG-AA','BLOQUE NACIONALISTA GALEGO-ASEMBLEAS ABERTAS'] },
   { id:'psoe', nome:'PSdeG-PSOE', grupo:'PSOE / PSdeG', cor:'#b13442', alias:['PSOE','P.S.O.E.','PSDEG-PSOE','P_SDE_G_PSOE','PS G/PSOE','PSG-PSOE','PSDG-PSOE'] },
   { id:'ucd', nome:'UCD', grupo:null, cor:'#756b28', alias:['UCD'] },
   { id:'cd', nome:'CD', grupo:null, cor:'#665d8a', alias:['CD'] },
@@ -43,16 +43,16 @@ export function resolveParty(c) {
   const coalicionsBng = new Set([
     'BLOQUE NACIONALISTA GALEGO - GALEUSCA',
     'BLOQUE NACIONALISTA GALEGO (EUROPA DOS POBOS-VERDES)',
-    'BLOQUE NACIONALISTA GALEGO - OS POBOS DECIDEN',
-    'BLOQUE NACIONALISTA GALEGO-ASEMBLEAS ABERTAS'
+    'BLOQUE NACIONALISTA GALEGO - OS POBOS DECIDEN'
   ].map(normalizar));
+  if (normalizar(c.siglas)==='BNGAA' || (normalizar(c.siglas)==='BNG' && normalizar(c.nome)===normalizar('BLOQUE NACIONALISTA GALEGO-ASEMBLEAS ABERTAS'))) return {id:'bngaa',nome:'BNG',grupo:'BNG',cor:'#287b90',originalName:c.nome};
   const coalicion=normalizar(c.siglas)==='BNG' && coalicionsBng.has(normalizar(c.nome));
-  if (coalicion && normalizar(c.nome)===normalizar('BLOQUE NACIONALISTA GALEGO-ASEMBLEAS ABERTAS')) return {id:'bngaa',nome:c.nome,grupo:JSON.stringify([c.siglas,c.nome]),cor:'#287b90',originalName:c.nome};
   const p=coalicion ? undefined : indice.get(normalizar(c.siglas));
   if (p) return {...p, grupo:p.grupo || JSON.stringify([c.siglas,c.nome]), originalName:c.nome};
   const cores=['#6c4a78','#7a5528','#315f73','#82614c','#536733','#874f5a','#325f52','#5d587c'];
-  const chave=JSON.stringify([c.siglas,c.nome]);
+  const chave=JSON.stringify([c.siglas.trim().toUpperCase(),c.nome.trim().toUpperCase()]);
   let hash=0; for (const letra of chave) hash=(hash*31+letra.codePointAt(0))>>>0;
   return {id:null,nome:coalicion ? c.nome : c.siglas,grupo:chave,cor:cores[hash%cores.length],originalName:c.nome};
 }
 export const corPartido = c => resolveParty(c).cor;
+
