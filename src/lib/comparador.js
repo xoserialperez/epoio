@@ -1,6 +1,7 @@
-// A missing candidature is unknown, not zero. Match only unique exact identities.
+import { grupo } from './series-voto.js';
+// Unha candidatura ausente é descoñecida; só se comparan grupos inequívocos.
 export function compareCandidates(a, b) {
-  const key = c => JSON.stringify([c.siglas.trim(), c.nome.trim()]);
+  const key = grupo;
   const groups = new Map();
   for (const [side, list] of [[0, a], [1, b]]) {
     for (const c of list) {
@@ -11,7 +12,8 @@ export function compareCandidates(a, b) {
   }
   const out = [];
   for (const [identity, [left, right]] of groups) {
-    const [siglas, nome] = JSON.parse(identity);
+    const exemplar = left[0] ?? right[0];
+    const { siglas, nome } = exemplar;
     // Duplicate identities cannot be matched reliably; keep every record visible.
     if (left.length <= 1 && right.length <= 1) out.push({siglas, nome, left: left[0] ?? null, right: right[0] ?? null});
     else {
@@ -23,3 +25,4 @@ export function compareCandidates(a, b) {
 }
 export function percentage(votes, valid) { return votes == null || valid == null || valid <= 0 ? null : votes * 100 / valid; }
 export function delta(a, b) { return a == null || b == null ? null : b - a; }
+
