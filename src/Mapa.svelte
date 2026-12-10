@@ -83,6 +83,7 @@
       },
       onEachFeature: (feature, polygon) => {
         const p=feature.properties, r=resultFor(feature,grouped);
+        const value=mapValue(r);
         const wrap=document.createElement('div');
         const title=document.createElement('strong'); title.textContent=`Distrito ${p.CDIS} · sección ${p.CSEC}`; wrap.append(title);
         const info=document.createElement('p');
