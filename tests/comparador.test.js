@@ -16,3 +16,9 @@ test('non asociar identidades duplicadas e calcular puntos sen confundir cero e 
  assert.equal(percentage(0,100),0);assert.equal(percentage(2,0),null);assert.equal(percentage(undefined,100),null);
  assert.equal(delta(20,25),5);assert.equal(delta(null,25),null);
 });
+
+
+test('compara variantes recoñecidas e mantén as coalicións distintas',()=>{
+ const rows=compareCandidates([c('BNG','BLOQUE NACIONALISTA GALEGO-ASEMBLEAS ABERTAS',100),c('Exemplo','Candidatura Local',4)],[c('BNG','BLOQUE NACIONALISTA GALEGO',120),c('EXEMPLO','CANDIDATURA LOCAL',5),c('BNG','BLOQUE NACIONALISTA GALEGO - GALEUSCA',3)]);
+ assert.equal(rows.length,3); assert.ok(rows.some(r=>r.left?.votos===100 && r.right?.votos===120)); assert.ok(rows.some(r=>r.left?.votos===4 && r.right?.votos===5)); assert.ok(rows.some(r=>!r.left && r.right?.votos===3));
+});
