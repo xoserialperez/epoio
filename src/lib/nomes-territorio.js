@@ -19,6 +19,5 @@ export function nomeTerritorio(result, locais, resultados) {
   if (sections.length !== 1) return titulo;
   const matches = locais.filter(l => l.data_eleccion === '2023-05-28' && l.tipo_eleccion === 'Municipais' && mesmaSeccion(l) && (result.nivel !== 'mesa' || l.mesa === result.mesa));
   const nome = matches.length ? localidades[`${normalizar(result.distrito)}-${normalizar(result.seccion)}`] : undefined;
-  const referencia = result.tipo_eleccion === 'L' && result.data === '2023-05-28' ? '' : ' (referencia 2023)';
-  return nome ? `${titulo} · ${nome}${referencia}` : titulo;
+  return nome ? `${nome} (${result.nivel === 'mesa' ? 'mesa' : 'sección'} ${codigo})` : titulo;
 }
