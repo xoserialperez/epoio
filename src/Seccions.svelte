@@ -1,7 +1,6 @@
 <script lang="ts">
   import EtiquetaPartido from "./EtiquetaPartido.svelte";
   import locais from './locais.json';
-  import Mapa from './Mapa.svelte';
   import { nomeTerritorio } from './lib/nomes-territorio.js';
   type Candidate = {siglas:string; nome:string; votos:number};
   type Result = {tipo_eleccion:string; data:string; nivel:string; distrito:string; seccion:string; mesa:string; censo:number|null; votantes:number|null; votos_validos:number|null; candidaturas:Candidate[]};
@@ -23,7 +22,6 @@
 <section id="seccions" class="sections-overview">
   <p class="eyebrow">DETALLE TERRITORIAL / POIO</p><h2>Resultados por sección</h2>
   <p class="hint">Escolle unha sección para ver o detalle das candidaturas. Os nomes de localidades son identificativos; nas outras convocatorias úsase como referencia a correspondencia das seccións de 2023, cuxos límites poden ter cambiado.</p>
-  <Mapa {sections} {date} bind:territory />
   {#if sections.length}
   <div class="table-wrap"><table class="sections-table"><thead><tr><th scope="col">Sección</th><th scope="col">Censo</th><th scope="col">Votantes</th><th scope="col">Participación</th><th scope="col">Candidatura máis votada</th><th scope="col">Detalle</th></tr></thead><tbody>
   {#each sections as section}
